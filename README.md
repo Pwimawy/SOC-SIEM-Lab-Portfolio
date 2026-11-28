@@ -1,16 +1,14 @@
 # SOC-SIEM-Lab-Portfolio
 
-A hands-on SOC Analyst portfolio documenting practical experience in Security Information and Event Management (SIEM), security monitoring, threat detection, investigation, and incident response.
+A hands-on **Security Operations Center (SOC) Analyst portfolio** showcasing SIEM monitoring, security event analysis, threat detection, incident investigation, and incident response using Wazuh.
 
-## About This Project
+## Professional Overview
 
-This repository documents the development of a home-based Security Operations Center (SOC) lab.
+This portfolio demonstrates practical SOC Analyst workflows through a virtualized home lab environment. It focuses on centralized security monitoring, endpoint telemetry, authentication analysis, suspicious activity investigation, and evidence-based incident assessment.
 
-The goal is to build practical SOC Analyst skills by collecting security telemetry, monitoring endpoints, investigating security alerts, analyzing suspicious activities, and documenting evidence-based findings.
+The project documents the tools, procedures, investigation methodologies, and technical findings involved in identifying and analyzing security events across Linux and Windows endpoints.
 
-Each investigation will include the alert context, supporting evidence, analysis, severity assessment, and recommended response.
-
-## Lab Environment
+## Home SOC Lab Environment
 
 | Component | Technology |
 |---|---|
@@ -20,86 +18,116 @@ Each investigation will include the alert context, supporting evidence, analysis
 | Linux Endpoint | Parrot Security OS |
 | Windows Endpoint | Windows 11 |
 | Virtualization | KVM / QEMU / Virt-Manager |
+| Network | Libvirt Virtual Network |
 
 ## Lab Architecture
 
-The lab is designed around a centralized Wazuh server that collects security events from Linux and Windows endpoints.
+The environment uses a centralized Wazuh Manager to collect and analyze security telemetry from monitored Linux and Windows endpoints.
 
 ```text
-             SOC ANALYST WORKSTATION
-                  Parrot Security OS
-                         |
-                         |
-                  Wazuh Dashboard
-                         |
-                         |
-                  UBUNTU SERVER
-                   Wazuh Manager
-                         |
-                  ----------------
-                  |              |
-                  |              |
-             LINUX AGENT    WINDOWS AGENT
-               Parrot         Windows 11
+                 SOC ANALYST WORKSTATION
+                     Parrot Security OS
+                            |
+                            |
+                     Wazuh Dashboard
+                            |
+                            |
+                    UBUNTU SERVER
+                     Wazuh Manager
+                            |
+                  ---------------------
+                  |                   |
+                  |                   |
+             LINUX ENDPOINT     WINDOWS ENDPOINT
+                Parrot              Windows 11
+              Wazuh Agent          Wazuh Agent
 ```
 
-*Architecture and agent connectivity will be verified and documented as the lab is developed.*
+## Security Monitoring and Investigation
 
-## Areas of Investigation
+The portfolio covers the following SOC operational areas:
 
-- Linux authentication and privilege-related events
-- Windows authentication failures
-- Windows account and group management
-- Suspicious activity detection
-- Security alert triage and prioritization
-- Incident investigation and response
+- Linux authentication and privilege escalation-related events
+- Windows successful and failed authentication
+- Windows user account creation and deletion
+- Windows security group membership changes
+- Suspicious authentication patterns
+- Wazuh alert monitoring and triage
+- Security event correlation and investigation
+- Incident severity assessment and response recommendations
+- Evidence collection and technical reporting
 
 ## SOC Case Studies
 
-| Case | Investigation | Status |
+| Case ID | Investigation | Platform |
 |---|---|---|
-| 001 | Linux Failed Sudo Attempts | In progress |
-| 002 | Windows Failed Logon (Event ID 4625) | In progress |
-| 003 | Windows Account Management Events | Planned |
-| 004 | Suspicious Authentication Activity | Planned |
+| 001 | Linux Failed Sudo Attempts | Linux / Wazuh |
+| 002 | Windows Failed Logon — Event ID 4625 | Windows / Wazuh |
+| 003 | Windows Account Management Events | Windows / Wazuh |
+| 004 | Suspicious Authentication Activity | Linux / Windows |
 
-## Technical Skills
+Each case study follows a structured investigation process covering alert identification, event analysis, supporting evidence, investigation findings, severity assessment, and recommended response.
 
-- SIEM monitoring and alert analysis
-- Wazuh manager and agent administration
-- Linux security event analysis
-- Windows Event Log investigation
-- Security incident triage
-- Risk assessment and prioritization
-- Evidence collection and documentation
-- Incident response fundamentals
+## Technical Skills Demonstrated
+
+- SIEM deployment and administration
+- Wazuh Manager and Agent management
+- Security event monitoring and analysis
+- Linux system and authentication log investigation
+- Windows Security Event Log analysis
+- Alert triage and prioritization
+- Authentication and account activity investigation
+- Incident response methodology
+- Technical documentation and reporting
 
 ## Repository Structure
 
 ```text
 SOC-SIEM-Lab-Portfolio/
+│
 ├── README.md
+│
 ├── 01-Home-SOC-Lab/
+│   ├── lab-architecture.md
+│   └── network-topology.md
+│
 ├── 02-SIEM-Wazuh/
+│   ├── wazuh-overview.md
+│   ├── agent-deployment.md
+│   └── alert-monitoring.md
+│
 ├── 03-Detection-and-Investigation/
+│   ├── README.md
+│   ├── linux-security-events/
+│   ├── windows-security-events/
+│   └── event-analysis/
+│
 ├── 04-Incident-Response/
+│   └── README.md
+│
 ├── 05-SOC-Case-Studies/
+│   ├── README.md
+│   └── case-study-template.md
+│
 ├── 06-Security-Documentation/
+│   ├── README.md
+│   ├── commands-reference.md
+│   ├── detection-rules.md
+│   └── analyst-notes.md
+│
 └── screenshots/
 ```
 
-## Project Status
+## Project Scope
 
-**Currently in development.**
+This portfolio brings together practical lab administration, security monitoring, detection analysis, and incident documentation in one organized technical project.
 
-This portfolio will be expanded through hands-on exercises, technical documentation, and evidence-based security investigations.
-
-Only completed and verified activities will be marked as completed.
+Investigation records distinguish observed events from analytical conclusions and recommendations. Technical claims are supported by available lab evidence.
 
 ## Disclaimer
 
-This project is conducted in an isolated, authorized home lab for educational and professional development purposes. No unauthorized systems are targeted.
+All activities are performed within an authorized virtual home lab for educational and professional development purposes. No unauthorized systems are targeted.
 
 ---
 
-*Building practical SOC Analyst skills through continuous hands-on learning and investigation.*
+*Practical security monitoring. Evidence-based investigation. Continuous improvement.*
