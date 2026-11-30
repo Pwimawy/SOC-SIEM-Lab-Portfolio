@@ -1,0 +1,68 @@
+
+{
+  "_index": "wazuh-alerts-4.x-2026.11.30",
+  "_id": "MjFYKqIBGJ0IizdmXHWb",
+  "_score": 1,
+  "_source": {
+    "predecoder": {
+      "hostname": "parrot",
+      "program_name": "sudo",
+      "timestamp": "Nov 30 02:45:59"
+    },
+    "agent": {
+      "ip": "192.168.122.1",
+      "name": "parrot-endpoint",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuhserver"
+    },
+    "data": {
+      "srcuser": "LAB_USER",
+      "dstuser": "root",
+      "tty": "pts/2",
+      "pwd": "/home/LAB_USER",
+      "command": "/usr/bin/whoami"
+    },
+    "rule": {
+      "mail": false,
+      "level": 10,
+      "pci_dss": ["10.2.4", "10.2.5"],
+      "hipaa": ["164.312.b"],
+      "tsc": ["CC6.1", "CC6.8", "CC7.2", "CC7.3"],
+      "description": "Three failed attempts to run sudo",
+      "groups": ["syslog", "sudo"],
+      "nist_800_53": ["AU.14", "AC.7"],
+      "gdpr": ["IV_35.7.d", "IV_32.2"],
+      "firedtimes": 1,
+      "mitre": {
+        "technique": ["Sudo and Sudo Caching"],
+        "id": ["T1548.003"],
+        "tactic": ["Privilege Escalation", "Defense Evasion"]
+      },
+      "id": "5404",
+      "gpg13": ["7.8"]
+    },
+    "decoder": {
+      "parent": "sudo",
+      "name": "sudo",
+      "ftscomment": "First time user executed the sudo command"
+    },
+    "full_log": "Nov 30 02:45:59 parrot sudo[11457]: LAB_USER : 3 incorrect password attempts ; TTY=pts/2 ; PWD=/home/LAB_USER ; USER=root ; COMMAND=/usr/bin/whoami",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-11-30T02:46:01.199Z",
+    "location": "journald",
+    "id": "1796006761.13990",
+    "timestamp": "2026-11-30T02:46:01.199+0000"
+  },
+  "fields": {
+    "timestamp": [
+      "2026-11-30T02:46:01.199Z"
+    ],
+    "@timestamp": [
+      "2026-11-30T02:46:01.199Z"
+    ]
+  }
+}
