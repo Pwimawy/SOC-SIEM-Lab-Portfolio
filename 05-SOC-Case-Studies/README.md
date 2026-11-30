@@ -10,12 +10,14 @@ Individual investigations are maintained in dedicated directories containing the
 
 ## Case Study Index
 
-| Case ID | Investigation | Platform | Status |
-|---|---|---|---|
-| 001 | Linux Failed Sudo Attempts | Linux / Wazuh | In Progress |
-| 002 | Windows Failed Logon — Event ID 4625 | Windows / Wazuh | Documented |
-| 003 | Windows Account Management Events | Windows / Wazuh | Planned |
-| 004 | Suspicious Authentication Activity | Linux / Windows | Planned |
+| Case ID | Investigation | Platform |
+|---|---|---|
+| 001 | Linux Failed Sudo Attempts | Linux / Wazuh |
+| 002 | Windows Failed Logon — Event ID 4625 | Windows / Wazuh |
+| 003 | Windows Account Management Events | Windows / Wazuh |
+| 004 | Suspicious Authentication Activity | Linux / Windows |
+
+Each case study includes an investigation report, relevant technical evidence, event analysis, severity assessment, and recommended response.
 
 ## Repository Organization
 
