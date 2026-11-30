@@ -1,0 +1,96 @@
+
+{
+  "_index": "wazuh-alerts-4.x-2026.11.30",
+  "_id": "NjFYKqIBGJ0Iizdm9HX-",
+  "_score": null,
+  "_source": {
+    "predecoder": {
+      "hostname": "parrot",
+      "program_name": "sudo",
+      "timestamp": "Nov 30 02:46:38"
+    },
+    "input": {
+      "type": "log"
+    },
+    "agent": {
+      "ip": "192.168.122.1",
+      "name": "parrot-endpoint",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuhserver"
+    },
+    "data": {
+      "srcuser": "LAB_USER",
+      "dstuser": "root",
+      "tty": "pts/2",
+      "pwd": "/home/LAB_USER",
+      "command": "/usr/bin/whoami"
+    },
+    "rule": {
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5",
+        "10.2.2"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "Successful sudo to ROOT executed.",
+      "groups": [
+        "syslog",
+        "sudo"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7",
+        "AC.6"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ],
+      "firedtimes": 1,
+      "mitre": {
+        "technique": [
+          "Sudo and Sudo Caching"
+        ],
+        "id": [
+          "T1548.003"
+        ],
+        "tactic": [
+          "Privilege Escalation",
+          "Defense Evasion"
+        ]
+      },
+      "id": "5402",
+      "gpg13": [
+        "7.6",
+        "7.8",
+        "7.13"
+      ]
+    },
+    "location": "journald",
+    "decoder": {
+      "parent": "sudo",
+      "name": "sudo",
+      "ftscomment": "First time user executed the sudo command"
+    },
+    "id": "1796006799.15917",
+    "full_log": "Nov 30 02:46:38 parrot sudo[11482]: LAB_USER : TTY=pts/2 ; PWD=/home/LAB_USER ; USER=root ; COMMAND=/usr/bin/whoami",
+    "timestamp": "2026-11-30T02:46:39.203+0000"
+  },
+  "fields": {
+    "timestamp": [
+      "2026-11-30T02:46:39.203Z"
+    ]
+  },
+  "sort": [
+    1796006799203
+  ]
+}
