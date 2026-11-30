@@ -81,11 +81,14 @@ This case demonstrates practical use of Wazuh alert monitoring, Linux authentica
 
 ## 8. Evidence
 
-Supporting evidence is maintained in the case's `evidence/` directory.
+### Structured Evidence
+- `evidence/sudo-failed-attempt.json` — Raw Wazuh alert data for Rule 5404.
 
-- `sudo-failed-attempt.json` — Raw Wazuh alert data for Rule 5404.
-- `08-linux-sudo-events.jpeg` — Wazuh event overview showing related Linux sudo activity.
-- `09-linux-sudo-alert-details.jpeg` — Detailed Wazuh alert information.
+### Visual Evidence
+Screenshots are maintained in the repository's central `screenshots/` directory.
+
+- [08-linux-sudo-events.jpeg](../../screenshots/08-linux-sudo-events.jpeg) — Wazuh event overview showing related Linux sudo activity.
+- [09-linux-sudo-alert-details.jpeg](../../screenshots/09-linux-sudo-alert-details.jpeg) — Detailed Wazuh alert information.
 
 ## 9. MITRE ATT&CK Mapping
 
