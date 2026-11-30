@@ -8,101 +8,138 @@
 | Investigation | Linux Failed Sudo Attempts |
 | Platform | Parrot Security OS |
 | SIEM | Wazuh |
-| Log Source | Linux authentication and sudo events |
-| Detection Rule | Wazuh Rule 5404 |
+| Endpoint | parrot-endpoint |
+| Log Source | Linux sudo authentication events |
+| Detection Rule | 5404 |
 | Alert Description | Three failed attempts to run sudo |
 | Wazuh Alert Level | 10 |
 | Investigation Type | Controlled Lab Simulation |
+| MITRE ATT&CK | T1548.003 — Sudo and Sudo Caching |
 
 ## 2. Executive Summary
 
 A controlled authentication test was conducted on a monitored Linux endpoint to evaluate Wazuh's ability to detect repeated failed sudo authentication attempts.
 
-Wazuh generated an alert identifying three failed attempts to execute a sudo command. The event was followed by a successful sudo execution, allowing the authentication activity to be reviewed in context.
+Wazuh generated a Level 10 alert after three incorrect sudo password attempts. A subsequent event recorded successful sudo execution targeting the root account.
 
-The investigation demonstrates how repeated privilege-escalation authentication failures can be identified, correlated, and assessed using SIEM-generated telemetry.
+Both events were reviewed and correlated using their timestamps, endpoint, source account, terminal, and executed command.
+
+The investigation demonstrates the detection and analysis of repeated privileged authentication failures, followed by successful privileged command execution.
 
 ## 3. Detection Details
 
-The Wazuh alert identified the following activity:
+### Initial Alert — Failed Sudo Authentication
 
-- **Rule ID:** 5404
-- **Rule Description:** Three failed attempts to run sudo
-- **Alert Level:** 10
-- **Affected Endpoint:** parrot-endpoint
-- **Source User:** pwimawy
-- **Target User:** root
-- **Command:** `/usr/bin/whoami`
-- **MITRE ATT&CK:** T1548.003 — Sudo and Sudo Caching
+| Field | Value |
+|---|---|
+| Wazuh Rule ID | 5404 |
+| Description | Three failed attempts to run sudo |
+| Alert Level | 10 |
+| Source User | LAB_USER |
+| Target User | root |
+| Command | `/usr/bin/whoami` |
+| Endpoint | parrot-endpoint |
+| Event Time (UTC) | 2026-11-30 02:46:01 |
 
-## 4. Investigation and Analysis
+The alert's full log recorded three incorrect password attempts while executing a sudo command.
 
-The alert indicated repeated authentication failures during an attempt to execute a privileged command through sudo.
+### Correlated Event — Successful Sudo Execution
 
-The event details showed:
+| Field | Value |
+|---|---|
+| Wazuh Rule ID | 5402 |
+| Description | Successful sudo to ROOT executed |
+| Alert Level | 3 |
+| Source User | LAB_USER |
+| Target User | root |
+| Command | `/usr/bin/whoami` |
+| Endpoint | parrot-endpoint |
+| Event Time (UTC) | 2026-11-30 02:46:39 |
 
-1. Three unsuccessful sudo authentication attempts.
-2. A subsequent successful sudo execution.
-3. The privileged command was `/usr/bin/whoami`.
-4. The target account was `root`.
+The second event recorded successful execution of the same command through sudo.
 
-The surrounding event sequence is important. Multiple failed authentication attempts can indicate a password-entry mistake, user error, or attempted unauthorized privilege escalation. The subsequent successful execution provides additional context and should be considered before determining the security impact.
+## 4. Event Timeline
 
-## 5. Severity Assessment
+| Time (UTC) | Rule ID | Event | Level |
+|---|---:|---|---:|
+| 02:46:01 | 5404 | Three failed sudo authentication attempts | 10 |
+| 02:46:39 | 5402 | Successful sudo execution as root | 3 |
 
-**Observed SIEM Severity:** Wazuh Level 10
+The successful execution occurred approximately 38 seconds after the failed authentication alert.
 
-**Analyst Assessment:** Low — Controlled Lab Activity
+## 5. Investigation and Analysis
 
-The Wazuh alert level indicates that the detection rule considers repeated sudo failures significant. However, the analyst assessment must account for the controlled test conditions.
+The initial alert identified repeated authentication failures during an attempt to execute a privileged command through sudo.
 
-The activity was intentionally generated for security monitoring validation. There is no evidence from this test alone of unauthorized access or malicious intent.
+The subsequent successful event shared the same endpoint, source account, target account, terminal, working directory, and command.
 
-In a production environment, repeated sudo failures would warrant investigation of the initiating user, endpoint activity, surrounding authentication events, and whether subsequent privileged access was authorized.
+The correlation established the following:
 
-## 6. Recommended Response
+1. Three incorrect sudo password attempts were recorded.
+2. Wazuh generated Rule 5404 to identify the repeated failures.
+3. A subsequent event recorded successful sudo execution.
+4. The executed command was `/usr/bin/whoami`, targeting the root account.
+
+The successful event provides important context, but does not independently establish malicious activity or unauthorized access.
+
+## 6. Severity Assessment
+
+**Wazuh Alert Level:** 10
+
+**Analyst Disposition:** Benign — Controlled Lab Simulation
+
+The Wazuh rule assigned Level 10 to the repeated failed sudo attempts. This is the SIEM detection severity, not the final determination of incident impact.
+
+The events were intentionally generated as part of a controlled lab exercise. There is no evidence from this simulation of an actual compromise.
+
+In a production environment, repeated sudo failures followed by successful privileged execution would warrant further investigation to establish whether the activity was authorized.
+
+## 7. Recommended Response
 
 For a similar alert in a production environment:
 
-1. Review the affected endpoint and source account.
-2. Examine surrounding authentication and sudo events.
-3. Determine whether the failed attempts were user error or suspicious activity.
-4. Verify whether subsequent privileged execution was authorized.
-5. Investigate related commands and processes if unauthorized access is suspected.
-6. Escalate or contain the activity when supporting evidence indicates compromise.
+1. Identify the affected endpoint and initiating account.
+2. Review surrounding authentication and sudo events.
+3. Correlate failed authentication attempts with subsequent successful privileged activity.
+4. Verify whether the privileged command was authorized.
+5. Review related process and system activity for additional indicators.
+6. Escalate and apply appropriate containment measures if unauthorized access is suspected.
 
-## 7. Investigation Conclusion
+## 8. Investigation Conclusion
 
-The investigation confirmed that Wazuh successfully detected repeated failed sudo authentication attempts on the monitored Linux endpoint.
+Wazuh successfully detected three failed sudo authentication attempts through Rule 5404.
 
-Reviewing the surrounding events provided additional context, including a subsequent successful privileged command execution.
+Correlation with Rule 5402 established that a successful sudo execution targeting root occurred approximately 38 seconds later.
 
-This case demonstrates practical use of Wazuh alert monitoring, Linux authentication event analysis, privilege-escalation detection, and contextual severity assessment.
+The controlled test validated Wazuh's ability to detect repeated sudo authentication failures and provided an opportunity to practice event correlation and contextual severity assessment.
 
-## 8. Evidence
+## 9. Evidence
 
 ### Structured Evidence
-- `evidence/sudo-failed-attempt.json` — Raw Wazuh alert data for Rule 5404.
+
+- `evidence/sudo-failed-attempt.json` — Sanitized Wazuh Rule 5404 event.
+- `evidence/sudo-successful-execution.json` — Sanitized Wazuh Rule 5402 event.
 
 ### Visual Evidence
+
 Screenshots are maintained in the repository's central `screenshots/` directory.
 
 - [08-linux-sudo-events.jpeg](../../screenshots/08-linux-sudo-events.jpeg) — Wazuh event overview showing related Linux sudo activity.
-- [09-linux-sudo-alert-details.jpeg](../../screenshots/09-linux-sudo-alert-details.jpeg) — Detailed Wazuh alert information.
+- [09-linux-sudo-alert-details.jpeg](../../screenshots/09-linux-sudo-alert-details.jpeg) — Detailed Rule 5404 alert information.
 
-## 9. MITRE ATT&CK Mapping
+## 10. MITRE ATT&CK Mapping
 
 | Technique ID | Technique | Relevance |
 |---|---|---|
-| T1548.003 | Sudo and Sudo Caching | The alert concerns attempted privilege escalation through sudo. |
+| T1548.003 | Sudo and Sudo Caching | The events concern attempted and successful privilege escalation through sudo. |
 
-## 10. Skills Demonstrated
+## 11. Skills Demonstrated
 
 - SIEM alert monitoring and triage
 - Linux authentication event analysis
 - Privileged command monitoring
-- Wazuh rule interpretation
-- Event correlation and contextual investigation
-- Severity assessment
-- Evidence documentation
+- Wazuh detection rule interpretation
+- Event correlation and timeline reconstruction
+- Contextual severity assessment
+- Evidence collection and documentation
 - MITRE ATT&CK mapping
