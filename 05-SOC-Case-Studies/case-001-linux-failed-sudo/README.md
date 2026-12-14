@@ -22,7 +22,7 @@ A controlled authentication test was conducted on a monitored Linux endpoint to 
 
 Wazuh generated a Level 10 alert after three incorrect sudo password attempts. A subsequent event recorded successful sudo execution targeting the root account.
 
-Both events were reviewed and correlated using their timestamps, endpoint, source account, terminal, and executed command.
+Both events were reviewed and correlated using their timestamps, endpoint, source account, terminal, working directory, and executed command.
 
 The investigation demonstrates the detection and analysis of repeated privileged authentication failures, followed by successful privileged command execution.
 
@@ -37,6 +37,8 @@ The investigation demonstrates the detection and analysis of repeated privileged
 | Alert Level | 10 |
 | Source User | LAB_USER |
 | Target User | root |
+| Terminal | `pts/2` |
+| Working Directory | `/home/LAB_USER` |
 | Command | `/usr/bin/whoami` |
 | Endpoint | parrot-endpoint |
 | Event Time (UTC) | 2026-11-30 02:46:01 |
@@ -52,11 +54,15 @@ The alert's full log recorded three incorrect password attempts while executing 
 | Alert Level | 3 |
 | Source User | LAB_USER |
 | Target User | root |
+| Terminal | `pts/2` |
+| Working Directory | `/home/LAB_USER` |
 | Command | `/usr/bin/whoami` |
 | Endpoint | parrot-endpoint |
 | Event Time (UTC) | 2026-11-30 02:46:39 |
 
 The second event recorded successful execution of the same command through sudo.
+
+Both events involved the same endpoint, source account, target account, terminal, working directory, and command.
 
 ## 4. Event Timeline
 
@@ -79,6 +85,7 @@ The correlation established the following:
 2. Wazuh generated Rule 5404 to identify the repeated failures.
 3. A subsequent event recorded successful sudo execution.
 4. The executed command was `/usr/bin/whoami`, targeting the root account.
+5. Both events shared consistent contextual fields, supporting their correlation as part of the same controlled test.
 
 The successful event provides important context, but does not independently establish malicious activity or unauthorized access.
 
@@ -88,7 +95,7 @@ The successful event provides important context, but does not independently esta
 
 **Analyst Disposition:** Benign — Controlled Lab Simulation
 
-The Wazuh rule assigned Level 10 to the repeated failed sudo attempts. This is the SIEM detection severity, not the final determination of incident impact.
+The Wazuh rule assigned Level 10 to the repeated failed sudo attempts. This represents the detection rule's alert severity and is not, by itself, a confirmed high-severity security incident or measure of actual compromise.
 
 The events were intentionally generated as part of a controlled lab exercise. There is no evidence from this simulation of an actual compromise.
 
@@ -143,3 +150,7 @@ Screenshots are maintained in the repository's central `screenshots/` directory.
 - Contextual severity assessment
 - Evidence collection and documentation
 - MITRE ATT&CK mapping
+
+---
+
+**Analyst Note:** This investigation was conducted in an authorized home SOC lab. Conclusions are based on the available event data and supporting evidence.
