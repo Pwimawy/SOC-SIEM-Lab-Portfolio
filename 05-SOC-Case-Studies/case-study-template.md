@@ -1,93 +1,116 @@
-# SOC Security Investigation Report
+# Case Study [NUMBER] — [INVESTIGATION TITLE]
 
-## 1. Case Information
+## 1. Executive Summary
 
-| Field | Details |
-|---|---|
-| Case ID | |
-| Investigation Title | |
-| Date | |
-| Analyst | SOC Analyst |
-| Platform | |
-| Affected Endpoint | |
-| Severity | |
-| Investigation Status | |
+Provide a concise overview of the security event, affected endpoint, detection source, and investigation outcome.
 
-## 2. Executive Summary
-
-Provide a concise overview of the detected activity, the reason for investigation, and the final outcome.
-
-## 3. Detection Information
+## 2. Investigation Overview
 
 | Field | Details |
 |---|---|
-| Detection Source | |
-| Wazuh Rule ID | |
-| Alert Level | |
-| Windows Event ID | |
-| Event Timestamp | |
-| Affected Account | |
-| Source IP / Host | |
+| Case ID | [CASE NUMBER] |
+| Investigation | [INVESTIGATION TITLE] |
+| Platform | [Linux / Windows / Cross-Platform] |
+| Endpoint | [HOSTNAME] |
+| Detection Source | Wazuh SIEM |
+| Event ID / Rule ID | [EVENT OR RULE ID] |
+| Alert Severity | [WAZUH RULE LEVEL, IF APPLICABLE] |
+| Analyst Disposition | [Benign / Suspicious / Malicious / Inconclusive] |
+
+## 3. Detection Details
+
+Describe how the event was identified.
+
+Include:
+- Alert or event description
+- Detection rule or Windows Event ID
+- Timestamp
+- Affected endpoint
+- Relevant user or account
+- Other important event fields
 
 ## 4. Evidence Collected
 
-Document the relevant alert records, event logs, command output, and screenshots.
+Document the supporting evidence used during the investigation.
 
-| Evidence ID | Evidence Description | Source |
+| Evidence | Description |
+|---|---|
+| JSON Alert | [Path to original or sanitized JSON evidence] |
+| Dashboard Screenshot | [Link to screenshot in root screenshots directory] |
+| Supporting Logs | [Relevant log or event records] |
+
+Do not expose passwords, tokens, personal identifiers, or unnecessary sensitive system information in public evidence.
+
+## 5. Event Timeline
+
+| Timestamp | Event | Observation |
 |---|---|---|
-| E-01 | | |
-| E-02 | | |
+| [TIMESTAMP] | [EVENT] | [WHAT HAPPENED] |
 
-## 5. Investigation Timeline
-
-| Timestamp | Activity | Analyst Observation |
-|---|---|---|
-| | | |
+Use timestamps consistently and identify the timezone where known.
 
 ## 6. Technical Analysis
 
-Describe the event and explain what the collected evidence indicates.
+Explain what the event indicates.
 
-Address:
-- What happened?
-- Which account or endpoint was involved?
-- Was the activity expected or unusual?
+Consider:
+- What activity triggered the alert?
+- Which account and endpoint were involved?
+- Was the activity expected or unexpected?
 - Were there related events before or after the alert?
-- Is there evidence of successful unauthorized activity?
+- Does the available evidence suggest normal administrative activity, user error, or suspicious behavior?
+
+Distinguish observed facts from analyst interpretation.
 
 ## 7. Severity Assessment
 
-| Factor | Assessment |
+| Assessment | Finding |
 |---|---|
-| Likelihood | |
-| Potential Impact | |
-| Overall Severity | |
+| SIEM Alert Severity | [WAZUH LEVEL, IF APPLICABLE] |
+| Analyst-Determined Severity | [Informational / Low / Medium / High / Critical] |
+| Disposition | [Benign / Suspicious / Malicious / Inconclusive] |
+| Rationale | [Explain the assessment using evidence] |
 
-**Justification:**
+A Wazuh rule level is a detection-system value and should not automatically be treated as the final incident severity.
 
-Explain the reasoning behind the severity classification.
+## 8. Recommended Response
 
-## 8. Response Recommendations
+Document appropriate actions based on the investigation findings.
 
-Document appropriate actions, such as:
-- Account verification
-- Additional log review
-- Credential protection
-- Endpoint isolation, if justified
-- Detection or monitoring improvements
+Examples:
+- Validate whether the activity was authorized.
+- Review related authentication or account-management events.
+- Confirm the identity and privileges of the affected account.
+- Investigate repeated or unusual activity.
+- Escalate when evidence indicates possible compromise.
+- Apply containment or remediation when justified.
 
-## 9. Investigation Conclusion
+## 9. Conclusion
 
-Summarize the findings and state the investigation disposition.
+Summarize:
+- What was detected
+- What the evidence established
+- Whether the activity was benign or suspicious
+- What actions or follow-up would be appropriate
 
-**Disposition:** [Benign / Suspicious / Confirmed Malicious / Inconclusive]
+## 10. MITRE ATT&CK Mapping
 
-## 10. Lessons Learned
+| Tactic | Technique | ID | Relevance |
+|---|---|---|---|
+| [TACTIC] | [TECHNIQUE] | [TECHNIQUE ID] | [EXPLAIN THE CONNECTION] |
 
-Record improvements to detection, investigation procedures, and security monitoring.
+Only include mappings supported by the observed activity. If no reliable mapping applies, state that no mapping was assigned.
+
+## 11. Skills Demonstrated
+
+- SIEM alert monitoring and triage
+- Security event analysis
+- Evidence collection
+- Timeline reconstruction
+- Severity assessment
+- Incident documentation
+- [Additional case-specific skills]
 
 ---
 
-**Investigation Status:** [In Progress / Completed]
-
-**Evidence Integrity:** Findings should be traceable to the supporting evidence included in this report.
+**Analyst Note:** This investigation was conducted in an authorized home SOC lab. Conclusions are based on the available event data and supporting evidence.
