@@ -5,132 +5,211 @@
 | Field | Details |
 |---|---|
 | Case ID | SOC-002 |
-| Investigation | Windows Failed Logon |
+| Case Name | Windows Failed Logon |
 | Platform | Windows 11 Home |
 | SIEM | Wazuh |
-| Endpoint | Windows-SOC-Endpoint |
+| Monitored Endpoint | Windows-SOC-Endpoint |
 | Computer Name | WINDOWS-SOC-EP |
 | Log Source | Windows Security Event Log |
 | Event ID | 4625 |
-| Event Description | An account failed to log on |
-| Logon Type | 2 — Interactive |
+| Wazuh Rule ID | 60122 |
+| Wazuh Rule Level | 5 |
 | Investigation Type | Authentication Failure Analysis |
+| Analyst Disposition | Single Failed Authentication — Further Context Required |
 
 ## 2. Executive Summary
 
-A failed interactive logon event was identified in the Windows Security Event Log of the monitored Windows endpoint.
+A failed interactive logon attempt was recorded on the Windows endpoint and successfully collected by the Wazuh SIEM.
 
-Windows recorded Event ID 4625, indicating that an account failed to authenticate successfully. The event contained a failure reason indicating an unknown username or incorrect password.
+Windows Security Event ID 4625 identified an unsuccessful authentication attempt involving the account `Windows-SOC-Endpoint`.
 
-The investigation focuses on examining the authentication failure, identifying the affected account, reviewing the associated event details, and evaluating the significance of the activity.
+The event indicated an incorrect password, with status code `0xC000006D` and substatus `0xC000006A`. The source network address was `127.0.0.1`, indicating a local loopback address rather than a remote network source.
+
+Wazuh generated Rule ID 60122, titled **Logon Failure - Unknown user or bad password**, with a rule level of 5.
+
+The available evidence confirms one failed authentication event. It does not independently establish malicious activity, repeated password guessing, or successful account compromise.
 
 ## 3. Detection Details
 
-### Windows Security Event — Failed Logon
+### Windows Security Event
 
 | Field | Value |
 |---|---|
 | Event ID | 4625 |
-| Description | An account failed to log on |
-| Event Level | Information |
-| Keywords | Audit Failure |
-| Account Name | Windows-SOC-Endpoint |
-| Account Domain | WINDOWS-SOC-EP |
+| Event Description | An account failed to log on |
+| Audit Result | Audit Failure |
+| Event Time (UTC) | 2026-11-04 13:15:50.513 |
+| Event Time (Philippine Time) | 2026-11-04 21:15:50 |
 | Logon Type | 2 — Interactive |
+| Target Account | Windows-SOC-Endpoint |
 | Failure Reason | Unknown user name or bad password |
 | Status | 0xC000006D |
-| Sub Status | 0xC000006A |
-| Workstation Name | WINDOWS-SOC-EP |
-| Source Network Address | 127.0.0.1 |
-| Event Time | 2026-11-04 21:15:50 |
+| SubStatus | 0xC000006A |
+| Source Address | 127.0.0.1 |
+| Workstation | WINDOWS-SOC-EP |
+| Authentication Package | Negotiate |
+| Logon Process | User32 |
+| Process | C:\Windows\System32\svchost.exe |
 
-The event indicates an unsuccessful interactive authentication attempt. The substatus value `0xC000006A` is consistent with an incorrect password.
+### Wazuh Detection
+
+| Field | Value |
+|---|---|
+| Rule ID | 60122 |
+| Rule Description | Logon Failure - Unknown user or bad password |
+| Rule Level | 5 |
+| Agent | Windows-SOC-Endpoint |
+| Agent ID | 002 |
+| Manager | wazuhserver |
+| Detection Group | windows, windows_security, authentication_failed |
+| Fired Times | 1 |
+| Wazuh Alert Time (UTC) | 2026-11-04 13:16:18.617 |
 
 ## 4. Event Timeline
 
-| Timestamp | Event ID | Event | Observation |
-|---|---:|---|---|
-| 2026-11-04 21:15:50 | 4625 | Failed interactive logon | Windows recorded an authentication failure. |
+| Time (UTC) | Event |
+|---|---|
+| 13:15:50.513 | Windows generated Security Event ID 4625 following a failed interactive logon attempt. |
+| 13:16:18.617 | Wazuh generated Rule 60122 for the failed authentication event. |
 
-Additional related events will be incorporated if identified during further investigation.
+The Wazuh alert timestamp is approximately 28 seconds after the original Windows event timestamp.
 
 ## 5. Investigation and Analysis
 
-The Windows Security Event Log recorded an unsuccessful interactive logon attempt through Event ID 4625.
+The investigation compared the original Windows Security event with the corresponding Wazuh alert.
 
-The event details established the following:
+### Authentication Analysis
 
-1. The authentication attempt was unsuccessful.
-2. The logon type was 2, indicating an interactive logon.
-3. Windows reported an unknown username or incorrect password as the failure reason.
-4. The status and substatus values provide additional authentication failure context.
-5. The recorded source network address was 127.0.0.1.
+The event recorded Logon Type 2, indicating an interactive logon attempt.
 
-The event confirms an authentication failure but does not independently establish malicious activity or account compromise.
+The failure status codes provide additional context:
 
-Further investigation should examine surrounding authentication events and determine whether the failed attempt was followed by a successful logon.
+- `0xC000006D` — Logon failure.
+- `0xC000006A` — Incorrect password.
+
+The event therefore indicates an unsuccessful authentication attempt associated with an incorrect password.
+
+### Source Analysis
+
+The recorded source address was `127.0.0.1`, the localhost loopback address.
+
+This is consistent with a locally originated authentication request. It does not identify a remote external source.
+
+### Process Analysis
+
+The recorded caller process was:
+
+`C:\Windows\System32\svchost.exe`
+
+The event identifies the process involved in the authentication request. Its presence alone does not establish malicious process activity.
+
+### SIEM Correlation
+
+Wazuh successfully collected the Windows Security event and generated Rule ID 60122.
+
+The Wazuh alert contained the same Event ID, account context, logon type, failure status codes, and source address as the original Windows event.
+
+The `firedtimes` value was 1, indicating one occurrence for this alert rule in the supplied record.
+
+No additional evidence in this case establishes a repeated authentication pattern or successful compromise.
 
 ## 6. Severity Assessment
 
-**Event Classification:** Authentication Failure
+**Analyst-Assessed Severity: Low**
 
-**Analyst Disposition:** Pending Contextual Review
+| Assessment Factor | Finding |
+|---|---|
+| Authentication Result | Failed |
+| Number of Observed Alerts | 1 |
+| Source Address | Localhost (127.0.0.1) |
+| Logon Type | Interactive |
+| Successful Authentication | Not established by this event |
+| Repeated Failure Pattern | Not established |
+| Confirmed Compromise | No evidence |
+| Overall Assessment | Low — Further Context Required |
 
-A single failed logon event is not sufficient to establish malicious activity.
+Wazuh Rule Level 5 represents the detection rule's severity level. It should not be treated as the final incident severity.
 
-The event should be evaluated alongside authentication frequency, related successful logons, account activity, and other available endpoint telemetry.
-
-The final analyst disposition and severity assessment will be documented after reviewing the complete supporting evidence.
+A single failed authentication event is not sufficient to establish an attack.
 
 ## 7. Recommended Response
 
-For a similar event in a production environment:
+For a production environment, the following investigative steps would be appropriate:
 
-1. Identify the affected account and endpoint.
-2. Review the failure reason and authentication details.
-3. Check for repeated failed logon attempts involving the same account.
-4. Correlate the event with surrounding successful and unsuccessful logons.
-5. Investigate unusual source addresses or unexpected logon activity.
-6. Escalate the investigation if repeated failures or other suspicious indicators are identified.
+1. Review surrounding Windows Security events for related Event ID 4625 failures.
+2. Check for Event ID 4624 successful logons involving the same account.
+3. Determine whether the attempted authentication was expected or associated with a legitimate local application or service.
+4. Investigate additional authentication failures if they occur.
+5. Review relevant process and account activity if suspicious behavior is identified.
+6. Preserve the original Windows and Wazuh event records for further investigation.
+
+No account lockout, endpoint isolation, or disruptive containment action is justified solely by the evidence in this case.
 
 ## 8. Investigation Conclusion
 
-Windows Event ID 4625 successfully identified an unsuccessful interactive authentication attempt on the monitored Windows endpoint.
+The investigation confirmed that Windows generated Event ID 4625 and that Wazuh successfully collected and classified the event under Rule ID 60122.
 
-The recorded failure reason and status values provide evidence of an authentication failure consistent with an incorrect password.
+The event represented one unsuccessful interactive logon attempt involving an incorrect password. The recorded source address was localhost.
 
-The event requires contextual review before a final determination can be made regarding whether the activity was benign or suspicious.
+The available evidence does not establish malicious intent, repeated password guessing, or successful account compromise.
 
-Wazuh alert correlation and additional supporting evidence will be incorporated following the SIEM investigation.
+**Final Disposition:** Single Failed Authentication — Low Severity, Further Context Required.
 
-## 9. Evidence
+Additional surrounding authentication events and endpoint activity would be required to determine whether this event was associated with normal system behavior or suspicious activity.
 
-### Structured Evidence
+## 9. Evidence Collected
 
-- `evidence/windows-failed-logon.xml` — Original Windows Security Event ID 4625 XML record.
-- `evidence/windows-failed-logon.json` — Corresponding Wazuh alert data, to be added after SIEM verification.
+### Windows Endpoint Evidence
 
-### Visual Evidence
+| Evidence | File |
+|---|---|
+| Windows System Information | `10-windows-system-information.jpeg` |
+| Windows Audit Policy | `11-windows-audit-policy.jpeg` |
+| Windows Event ID 4625 Details | `12-windows-failed-logon-event.jpeg` |
+| Original Windows Event XML (Sanitized) | `evidence/windows-failed-logon.xml` |
 
-Screenshots are maintained in the repository's central `screenshots/` directory.
+### Wazuh SIEM Evidence
 
-- [10-windows-system-information.jpeg](../../screenshots/10-windows-system-information.jpeg) — Windows endpoint system information.
-- [11-windows-audit-policy.jpeg](../../screenshots/11-windows-audit-policy.jpeg) — Windows logon audit policy configuration.
-- [12-windows-failed-logon-event.jpeg](../../screenshots/12-windows-failed-logon-event.jpeg) — Event Viewer showing Event ID 4625 and its failure details.
+| Evidence | File |
+|---|---|
+| Wazuh Event Details | `13-windows-failed-logon-wazuh-details.jpeg` |
+| Wazuh Alert JSON (Sanitized) | `evidence/windows-failed-logon-wazuh.json` |
+
+### Screenshot References
+
+- [Windows System Information](../../screenshots/10-windows-system-information.jpeg)
+- [Windows Audit Policy](../../screenshots/11-windows-audit-policy.jpeg)
+- [Windows Failed Logon Event](../../screenshots/12-windows-failed-logon-event.jpeg)
+- [Wazuh Failed Logon Alert Details](../../screenshots/13-windows-failed-logon-wazuh-details.jpeg)
 
 ## 10. MITRE ATT&CK Mapping
 
-| Technique ID | Technique | Relevance |
-|---|---|---|
-| T1078 | Valid Accounts | No technique mapping assigned at this stage. A failed authentication event alone does not establish the use of valid accounts. |
+The supplied Wazuh alert included a mapping to T1531 — Account Access Removal.
+
+However, the observed event represents a failed interactive logon caused by an incorrect password. The evidence does not demonstrate account access removal.
+
+Therefore, T1531 is not adopted as the ATT&CK classification for this investigation.
+
+No MITRE ATT&CK technique is assigned to this case based solely on the available evidence.
 
 ## 11. Skills Demonstrated
 
 - Windows Security Event Log analysis
-- Authentication failure investigation
-- Event ID interpretation
-- Logon type identification
-- Authentication status and substatus analysis
-- Evidence collection and documentation
-- Contextual severity assessment
-- Security event investigation
+- Event ID 4625 investigation
+- Authentication failure analysis
+- Windows audit policy verification
+- Wazuh SIEM monitoring and alert investigation
+- Event correlation between endpoint and SIEM
+- Timestamp comparison and timeline construction
+- Authentication status and substatus interpretation
+- Source address and logon type analysis
+- Evidence preservation and documentation
+- Analyst severity assessment
+- MITRE ATT&CK mapping validation
+
+---
+
+**Environment:** Personal Home SOC Lab  
+**Tools:** Wazuh SIEM, Windows 11, Parrot Security OS, KVM/QEMU  
+**Case Status:** Investigation Documented  
+**Disclaimer:** This investigation was conducted in an isolated home lab environment using controlled lab systems. Findings are based on the collected event records and available telemetry.
