@@ -1,0 +1,30 @@
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-a5ba-3e3b0328c30d}" />
+    <EventID>4732</EventID>
+    <Version>0</Version>
+    <Level>0</Level>
+    <Task>13826</Task>
+    <Opcode>0</Opcode>
+    <Keywords>0x8020000000000000</Keywords>
+    <TimeCreated SystemTime="2026-12-21T03:54:51.7534006Z" />
+    <EventRecordID>62292</EventRecordID>
+    <Correlation ActivityID="{REDACTED}" />
+    <Execution ProcessID="848" ThreadID="7948" />
+    <Channel>Security</Channel>
+    <Computer>Windows-SOC-EP</Computer>
+    <Security />
+  </System>
+  <EventData>
+    <Data Name="MemberName">-</Data>
+    <Data Name="MemberSid">[REDACTED]</Data>
+    <Data Name="TargetUserName">Administrators</Data>
+    <Data Name="TargetDomainName">Builtin</Data>
+    <Data Name="TargetSid">S-1-5-32-544</Data>
+    <Data Name="SubjectUserSid">[REDACTED]</Data>
+    <Data Name="SubjectUserName">Windows-SOC-Endpoint</Data>
+    <Data Name="SubjectDomainName">Windows-SOC-EP</Data>
+    <Data Name="SubjectLogonId">0xb446c</Data>
+    <Data Name="PrivilegeList">-</Data>
+  </EventData>
+</Event>
