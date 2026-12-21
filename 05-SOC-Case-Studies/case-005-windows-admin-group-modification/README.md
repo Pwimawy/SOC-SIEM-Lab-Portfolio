@@ -6,21 +6,31 @@
 |---|---|
 | Case ID | 005 |
 | Case Name | Windows Administrative Group Modification |
-| Category | Windows Security Group Management |
+| Category | Windows Privilege and Group Management |
 | Platform | Windows 11 Home |
 | SIEM | Wazuh |
 | Event ID | 4732 |
 | Event Description | A member was added to a security-enabled local group |
-| Investigation Focus | Local Administrators group membership change |
-| Status | Documentation Prepared — Evidence Collection Pending |
+| Target Group | Administrators |
+| Severity | Moderate — Privilege Modification |
+| Investigation Type | Controlled Lab Simulation |
+| Investigation Status | Windows Evidence Collected |
 
 ## 2. Executive Summary
 
-This case study examines changes to Windows local security-group membership, focusing on Event ID 4732. The event is generated when a member is added to a security-enabled local group.
+This case study examines Windows administrative group membership changes using Windows Security Event ID 4732.
 
-The investigation will identify the account that performed the change, the member that was added, and the group that received the new member. Particular attention will be given to membership changes involving the local Administrators group because administrative membership can grant extensive system privileges.
+A controlled lab activity was performed by adding the local account `SOC-LabUser` to the built-in `Administrators` group on the Windows endpoint.
 
-A controlled lab membership change will be evaluated through Windows Security auditing and Wazuh. The final assessment will distinguish an authorized administrative action from an unexpected or unauthorized privilege change. No result, Wazuh rule ID, or detection level will be claimed until the actual evidence is collected.
+The membership change was verified using the Windows command-line utility `net localgroup` before and after the operation.
+
+Windows Security recorded the modification under Event ID 4732, identifying `Windows-SOC-Endpoint` as the account responsible for the change and `Administrators` as the target security-enabled local group.
+
+The member's account SID was correlated with the account SID recorded during its creation in Case 004, identifying the affected account as `SOC-LabUser`.
+
+Adding an account to the local Administrators group grants it elevated privileges and unrestricted administrative access to the local computer.
+
+The investigation demonstrates how a SOC analyst can monitor administrative group changes, attribute the operation to an initiating account, and identify potentially unauthorized privilege escalation.
 
 ## 3. Detection Details
 
@@ -29,117 +39,202 @@ A controlled lab membership change will be evaluated through Windows Security au
 | Field | Value |
 |---|---|
 | Event ID | 4732 |
+| Event Record ID | 62292 |
 | Event Description | A member was added to a security-enabled local group |
 | Log Name | Security |
-| Audit Subcategory | Security Group Management — Success |
-| Computer | To be verified |
-| Initiating Account | To be collected from Subject fields |
-| Added Member | To be collected from Member fields |
-| Target Group | To be collected from Group fields |
-| Event Record ID | To be collected |
-| Timestamp | To be collected |
+| Provider | Microsoft-Windows-Security-Auditing |
+| Computer | Windows-SOC-EP |
+| Subject Account | Windows-SOC-Endpoint |
+| Member Account | SOC-LabUser |
+| Target Group | Administrators |
+| Group Domain | Builtin |
+| Group SID | S-1-5-32-544 |
+| Subject Logon ID | 0xb446c |
+| Event Time (UTC) | December 21, 2026, 03:54:51.753 |
+| Event Time (PHT) | December 21, 2026, 11:54:51 AM |
 
 ### Wazuh Detection
 
 | Field | Value |
 |---|---|
-| Agent Name / ID | To be verified |
-| Manager | To be verified |
+| Agent Name | Windows-SOC-Endpoint |
+| Agent ID | 002 |
+| Manager | wazuhserver |
 | Event ID | 4732 |
 | Wazuh Rule ID | To be verified |
-| Rule Description / Level | To be verified |
-| Event and Alert Timestamps | To be collected |
-| Alert Index / ID | To be collected |
+| Rule Description | To be verified |
+| Rule Level | To be verified |
+| Event Timestamp | To be collected |
+| Wazuh Alert Timestamp | To be collected |
 
 ## 4. Event Timeline
 
-| Date and Time | Source | Observation |
+| Date and Time (PHT) | Source | Observation |
 |---|---|---|
-| To be collected | Windows Endpoint | Controlled local group membership addition |
-| To be collected | Windows Security | Event ID 4732 recorded |
-| To be collected | Wazuh SIEM | Event collection and detection status verified |
+| December 21, 2026, before 11:54 AM | Windows Command Prompt | Verified that SOC-LabUser was not a member of Administrators |
+| December 21, 2026, before 11:54 AM | Windows Command Prompt | Executed the controlled group membership addition |
+| December 21, 2026, 11:54:51 AM | Windows Security | Event ID 4732 recorded the successful group modification |
+| December 21, 2026, after the operation | Windows Command Prompt | Verified that SOC-LabUser appeared in Administrators |
 
-The timeline will use the original Windows event timestamp and the Wazuh timestamp. The two records will only be described as a match if their event details and identifiers support that conclusion.
+The event was recorded as an Audit Success, confirming that Windows successfully audited the group membership modification.
 
 ## 5. Investigation and Analysis
 
-### Initiating Account
+The investigation examined the administrative group modification, the initiating account, and the affected user account.
 
-Identify the Subject account that requested the membership change. Determine whether the account was expected to perform administrative group management.
+### Pre-Modification Verification
 
-### Added Member and Target Group
+Before performing the controlled test, the local Administrators group was inspected using:
 
-Review the Member and Group fields. Confirm the exact account added and the local security group affected. For this case, the investigation will focus on the local Administrators group if that is the group recorded in the event. Do not assume the target group before inspecting the event.
+`net localgroup Administrators`
 
-### Security Significance
+The output showed the following existing members:
 
-Adding an account to a privileged local group can increase its ability to change system settings, install software, access protected resources, or administer the endpoint. The significance depends on the target group, the member, the initiating account, and whether the change was authorized.
+- Administrator
+- Windows-SOC-Endpoint
+
+`SOC-LabUser` was not present in the group before the operation.
+
+### Controlled Group Modification
+
+The following command was executed in an elevated Command Prompt:
+
+`net localgroup Administrators SOC-LabUser /add`
+
+Windows returned:
+
+`The command completed successfully.`
+
+A second membership check confirmed that `SOC-LabUser` had been added to the Administrators group.
+
+### Event Attribution
+
+Windows Security Event ID 4732 recorded the following information:
+
+| Field | Value |
+|---|---|
+| Initiating Account | Windows-SOC-Endpoint |
+| Affected Member | SOC-LabUser |
+| Target Group | Administrators |
+| Group Domain | Builtin |
+| Computer | Windows-SOC-EP |
+
+The event recorded the member name as `-`, but the Member SID matched the SID of `SOC-LabUser` recorded in the Event ID 4720 account creation evidence from Case 004.
+
+This cross-case SID comparison allowed the affected account to be identified without relying solely on the displayed account name.
+
+### Privilege Modification Analysis
+
+The built-in Administrators group provides elevated local privileges.
+
+Adding `SOC-LabUser` to this group increased the account's privilege level and granted it administrative access to the Windows endpoint.
+
+Unexpected modifications to administrative group membership can indicate privilege escalation, unauthorized access, or attempts to establish privileged persistence.
+
+In this investigation, the change was intentionally performed as a controlled lab simulation.
 
 ### SIEM Analysis
 
-Verify whether Wazuh collected the Windows event and whether a rule generated an alert. Record the actual rule ID, description, level, event time, and alert time. An ingested event without an alert is still valid telemetry and must be documented accurately.
+The Windows event provides the primary evidence of the group modification.
+
+Wazuh collection and detection results will be reviewed separately to determine whether Event ID 4732 was successfully received, indexed, and evaluated by the SIEM.
+
+A Windows audit event does not automatically establish that a corresponding Wazuh alert was generated.
 
 ## 6. Severity Assessment
 
-**Initial Assessment: Pending Evidence and Authorization Review**
+**Assigned Severity: Moderate — Privilege Modification**
 
-A group membership addition is not automatically malicious. A change involving the local Administrators group has higher potential impact than a change to a less privileged group, but severity cannot be finalized without confirming the member, initiating account, business or lab purpose, and surrounding activity.
+Adding a user account to the local Administrators group is a security-relevant change because it grants elevated privileges.
 
-The Wazuh rule level, if present, is detection metadata and is not the incident severity by itself.
+The potential impact includes:
+
+- Access to protected system resources.
+- Ability to modify security configurations.
+- Ability to install or remove software.
+- Ability to manage other local accounts.
+- Increased potential for system compromise if the account is unauthorized or compromised.
+
+The activity was intentionally performed within the controlled home SOC lab.
+
+The event therefore represents a legitimate administrative test rather than a confirmed malicious privilege escalation.
 
 ## 7. Recommended Response
 
-1. Identify the account that initiated the membership change.
-2. Confirm which member was added and to which group.
-3. Verify that the change was authorized and documented.
-4. Review recent authentication and administrative activity for the initiating account.
-5. Check whether the new member subsequently used elevated privileges.
-6. If unauthorized, follow the approved process to remove the membership and investigate related activity.
-7. Preserve the Windows event and Wazuh record for the investigation.
+For unexpected administrative group membership changes, a SOC analyst should:
+
+1. Identify the account responsible for initiating the modification.
+2. Identify the account added to the security-enabled group.
+3. Verify whether the membership change was authorized.
+4. Review the target group's privileges and potential security impact.
+5. Examine related account creation and authentication events.
+6. Check for subsequent privilege use or suspicious administrative activity.
+7. Remove unauthorized group membership through an approved administrative process.
+8. Document the event, supporting evidence, and final disposition.
+
+For this controlled lab activity, the membership change was later reversed during Case 006.
 
 ## 8. Investigation Conclusion
 
-The investigation will determine whether a Windows local security-group membership addition was expected or suspicious. Event ID 4732 provides the initiating account, member, and group context needed for that assessment.
+The investigation successfully identified and verified a Windows administrative group membership modification through Event ID 4732.
 
-The final disposition will be entered after the Windows event and corresponding Wazuh telemetry, if available, have been reviewed. No unauthorized privilege change will be claimed without supporting evidence.
+The local account `SOC-LabUser` was added to the built-in `Administrators` group by `Windows-SOC-Endpoint`.
+
+The change was independently verified through command-line membership checks and Windows Security auditing.
+
+The investigation also correlated the affected member's SID with the account creation evidence collected in Case 004.
+
+This case demonstrates the importance of monitoring privileged group modifications and identifying changes that can increase an account's access to critical system resources.
+
+**Final Disposition: Benign — Controlled Lab Simulation.**
 
 ## 9. Evidence Collected
 
 ### Windows Security Evidence
 
-| Evidence | Description | Status |
-|---|---|---|
-| `evidence/windows-admin-group-addition.xml` | Sanitized Event ID 4732 XML | Pending collection |
-| `screenshots/10-windows-system-information.jpeg` | Windows endpoint system information (shared evidence) | Existing |
-| `screenshots/19-windows-security-group-management-audit-policy.jpeg` | Security Group Management success-audit setting | Planned |
-| `screenshots/20-windows-admin-group-addition-event.jpeg` | Event Viewer details for Event ID 4732 | Planned |
+| Evidence | Description |
+|---|---|
+| `evidence/windows-admin-group-modification.xml` | Sanitized Windows Event ID 4732 XML |
+| `screenshots/16-windows-account-management-audit-policy.jpeg` | Windows account and security group management audit policies (shared evidence) |
+| `screenshots/19-windows-admin-group-modification-event.jpeg` | Windows Event Viewer administrative group modification details |
 
 ### Wazuh Evidence
 
-| Evidence | Description | Status |
-|---|---|---|
-| `evidence/windows-admin-group-addition-wazuh.json` | Sanitized Wazuh event or alert JSON | Pending collection |
-| `screenshots/21-windows-admin-group-addition-wazuh-details.jpeg` | Wazuh event and detection details | Planned |
+| Evidence | Description |
+|---|---|
+| `evidence/windows-admin-group-modification-wazuh.json` | Sanitized Wazuh JSON record |
+| `screenshots/20-windows-admin-group-modification-wazuh-details.jpeg` | Wazuh administrative group modification details |
 
-Private endpoint IP addresses and unique account/group SIDs will be reviewed and sanitized before publication. Keep useful lab hostnames and account names consistent with the portfolio's existing evidence policy.
+Wazuh evidence and detection metadata are pending verification.
+
+Private agent IP addresses and unique account SIDs will be redacted from public evidence while preserving useful laboratory identifiers and event details.
 
 ## 10. MITRE ATT&CK Mapping
 
-Potential investigative context includes **Account Manipulation (T1098)** when group membership is changed to maintain or expand access. This is not an automatic finding from Event ID 4732.
+| Technique | ID | Description |
+|---|---|---|
+| Account Manipulation | To be verified | Potential relationship to unauthorized changes in account privileges or group membership |
 
-Any MITRE mapping supplied by Wazuh will be recorded separately and checked against the event context. The technique will not be presented as confirmed adversary behavior unless the investigation supports it.
+Unauthorized administrative group membership changes can support adversarial privilege escalation or persistence.
+
+Any MITRE ATT&CK mapping supplied by the Wazuh detection rule will be verified against the actual event and investigation context before final publication.
+
+The controlled lab activity itself does not establish malicious use of an ATT&CK technique.
 
 ## 11. Skills Demonstrated
 
 - Windows Security Event Log analysis
-- Security Group Management auditing
+- Windows administrative group monitoring
 - Event ID 4732 investigation
-- Local group membership analysis
-- Privileged account and group review
-- Administrative change attribution
+- Local Administrators group analysis
+- Privilege modification monitoring
+- Account attribution and SID correlation
+- Windows command-line administration
+- Security group membership verification
+- Windows audit policy configuration
+- Security event timeline construction
 - Wazuh SIEM monitoring
-- Windows event and JSON evidence handling
-- Event timeline construction
-- Severity assessment and incident documentation
-
-**Reference:** [Microsoft Learn — Event 4732](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4732) and [Audit Security Group Management](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-security-group-management).
+- JSON and XML evidence handling
+- Incident severity assessment
+- MITRE ATT&CK framework awareness
+- SOC investigation documentation
