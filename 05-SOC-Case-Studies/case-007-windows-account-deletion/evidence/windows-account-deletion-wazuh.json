@@ -1,0 +1,117 @@
+{
+  "_index": "wazuh-alerts-4.x-2026.11.04",
+  "_id": "T4sop6EBniZ1RC4Sfg_o",
+  "_score": null,
+  "_source": {
+    "input": {
+      "type": "log"
+    },
+    "agent": {
+      "ip": "[REDACTED]",
+      "name": "Windows-SOC-Endpoint",
+      "id": "002"
+    },
+    "manager": {
+      "name": "wazuhserver"
+    },
+    "data": {
+      "win": {
+        "eventdata": {
+          "subjectLogonId": "0xf41c7",
+          "targetUserName": "SOC-LabUser",
+          "subjectUserSid": "[REDACTED]",
+          "subjectDomainName": "Windows-SOC-EP",
+          "targetDomainName": "Windows-SOC-EP",
+          "targetSid": "[REDACTED]",
+          "subjectUserName": "Windows-SOC-Endpoint"
+        },
+        "system": {
+          "eventID": "4726",
+          "keywords": "0x8020000000000000",
+          "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+          "level": "0",
+          "channel": "Security",
+          "opcode": "0",
+          "message": "\"A user account was deleted.\r\n\r\nSubject:\r\n\tSecurity ID:\t\t[REDACTED]\r\n\tAccount Name:\t\tWindows-SOC-Endpoint\r\n\tAccount Domain:\t\tWindows-SOC-EP\r\n\tLogon ID:\t\t0xF41C7\r\n\r\nTarget Account:\r\n\tSecurity ID:\t\t[REDACTED]\r\n\tAccount Name:\t\tSOC-LabUser\r\n\tAccount Domain:\t\tWindows-SOC-EP\r\n\r\nAdditional Information:\r\n\tPrivileges\t-\"",
+          "version": "0",
+          "systemTime": "2026-11-04T15:23:26.5382491Z",
+          "eventRecordID": "32746",
+          "threadID": "4036",
+          "computer": "Windows-SOC-EP",
+          "task": "13824",
+          "processID": "852",
+          "severityValue": "AUDIT_SUCCESS",
+          "providerName": "Microsoft-Windows-Security-Auditing"
+        }
+      }
+    },
+    "rule": {
+      "mail": false,
+      "level": 8,
+      "pci_dss": [
+        "8.1.2",
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.a.2.I",
+        "164.312.a.2.II",
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "User account disabled or deleted",
+      "groups": [
+        "windows",
+        "windows_security",
+        "adduser",
+        "account_changed"
+      ],
+      "nist_800_53": [
+        "AC.2",
+        "IA.4",
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 1,
+      "mitre": {
+        "technique": [
+          "Account Manipulation",
+          "Account Access Removal"
+        ],
+        "id": [
+          "T1098",
+          "T1531"
+        ],
+        "tactic": [
+          "Persistence",
+          "Impact"
+        ]
+      },
+      "id": "60111",
+      "gpg13": [
+        "7.10"
+      ]
+    },
+    "location": "EventChannel",
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "id": "1793805808.319713",
+    "timestamp": "2026-11-04T15:23:28.939+0000"
+  },
+  "fields": {
+    "timestamp": [
+      "2026-11-04T15:23:28.939Z"
+    ]
+  },
+  "sort": [
+    1793805808939
+  ]
+}
