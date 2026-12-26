@@ -9,128 +9,246 @@
 | Category | Linux Authentication Monitoring |
 | Platform | Parrot Security OS |
 | SIEM | Wazuh |
-| Endpoint | parrot-endpoint (Agent ID 001) |
-| Primary Evidence Source | Linux authentication logs |
-| Investigation Focus | Failed SSH or other Linux authentication attempts |
-| Status | Documentation Prepared — Evidence Collection Pending |
+| Log Source | Linux Journald / PAM |
+| Authentication Application | KDE Screen Locker |
+| Wazuh Rule ID | 5503 |
+| Wazuh Rule Level | 5 |
+| Investigation Type | Controlled Authentication Failure |
+| Status | Wazuh Evidence Collected |
+| Disposition | Benign — Controlled Lab Simulation |
 
 ## 2. Executive Summary
 
-This case study examines failed authentication activity on the Linux endpoint monitored by Wazuh. The investigation will review authentication log entries, identify the account and authentication service involved, and assess whether the failures represent isolated user error or a pattern requiring further investigation.
+This case study examines Linux authentication failure monitoring through Pluggable Authentication Modules (PAM), system journal logs, and Wazuh SIEM.
 
-The primary focus is failed SSH authentication when the service and relevant logs are available. If SSH authentication evidence is not present in the lab, the case will use another distinct failed Linux authentication event source that can be verified in the system logs. It will not reuse the failed sudo scenario documented in Case 001 as if it were a separate event.
+A controlled authentication failure was generated on the Parrot Security OS endpoint by entering an intentionally incorrect password at the KDE screen lock.
 
-The collected Linux evidence will be compared with Wazuh telemetry. Actual rule identifiers, detection levels, timestamps, and source details will be populated from the captured records.
+The authentication failure was recorded by the KDE screen locker process `kscreenlocker_greet` and processed through the `pam_unix` authentication module.
+
+Wazuh collected the event from the Linux journald log source and evaluated it under Rule ID 5503, titled **PAM: User login failed**, with a rule level of 5.
+
+The event identified the local account `pwimawy` as the account involved in the unsuccessful authentication attempt.
+
+The original log did not contain a remote host address (`rhost`), indicating that the observed event did not identify an external authentication source.
+
+The investigation demonstrates how a SOC analyst can monitor Linux authentication failures, interpret PAM log entries, inspect authentication context, and distinguish local authentication failures from suspected remote attacks.
 
 ## 3. Detection Details
 
-### Linux Authentication Evidence
+### Linux Authentication Event
 
 | Field | Value |
 |---|---|
-| Endpoint | parrot-endpoint |
+| Hostname | parrot |
+| Agent Name | parrot-endpoint |
 | Agent ID | 001 |
-| Authentication Service | To be verified (preferably sshd) |
-| Event Type | Failed authentication |
-| Account / Username | To be collected |
-| Source Address | To be collected, if recorded |
-| Log Source | `/var/log/auth.log`, journal, or verified source |
-| Timestamp | To be collected |
+| Log Source | journald |
+| Authentication Service | PAM |
+| Authentication Module | pam_unix(kde:auth) |
+| Program Name | kscreenlocker_greet |
+| Process ID | 13836 |
+| Username | pwimawy |
+| UID | 1000 |
+| EUID | 1000 |
+| Authentication Result | Failure |
+| Original Log Timestamp (UTC) | December 26, 2026, 04:43:57 |
+| Original Log Timestamp (PHT) | December 26, 2026, 12:43:57 PM |
+| Remote Host | Not recorded |
 
 ### Wazuh Detection
 
 | Field | Value |
 |---|---|
-| Agent Name / ID | parrot-endpoint / 001 |
-| Manager | To be verified |
-| Wazuh Rule ID | To be verified |
-| Rule Description / Level | To be verified |
-| Event Groups | To be collected |
-| Event and Alert Timestamps | To be collected |
-| Alert Index / ID | To be collected |
+| Agent Name | parrot-endpoint |
+| Agent ID | 001 |
+| Manager | wazuhserver |
+| Wazuh Rule ID | 5503 |
+| Rule Description | PAM: User login failed |
+| Rule Level | 5 |
+| Rule Groups | pam, syslog, authentication_failed |
+| MITRE ATT&CK | T1110.001 |
+| Technique | Password Guessing |
+| Tactic | Credential Access |
+| Wazuh Event Timestamp (UTC) | December 26, 2026, 04:44:00.258 |
+| Wazuh Alert Timestamp (PHT) | December 26, 2026, 12:44:00.258 PM |
+| Index | wazuh-alerts-4.x-2026.12.26 |
+| Wazuh Alert ID | rHOpsKIBXwXW1VUW0kjq |
 
 ## 4. Event Timeline
 
-| Date and Time | Source | Observation |
+| Date and Time (PHT) | Source | Observation |
 |---|---|---|
-| To be collected | Linux Authentication Log | Failed authentication recorded |
-| To be collected | Wazuh SIEM | Linux event collected and evaluated, if available |
-| To be collected | Investigation | Related attempts and account context reviewed |
+| Dec 26, 2026, 12:43:57 PM | KDE Screen Locker | Controlled unsuccessful authentication recorded |
+| Dec 26, 2026, 12:44:00 PM | Wazuh | Event evaluated under Rule ID 5503 |
 
-Use the system's recorded timezone when documenting local time. Preserve the original timestamp and timezone in the evidence file.
+Wazuh recorded the alert approximately 3 seconds after the original log timestamp.
+
+The collected event demonstrates successful forwarding of Linux authentication telemetry from the Parrot endpoint to the Wazuh manager.
 
 ## 5. Investigation and Analysis
 
-### Authentication Service and Account
+The investigation examined the unsuccessful authentication event, the application responsible for the authentication request, and the available source information.
 
-Identify which service generated the failure, such as SSH, and determine the username involved. Distinguish an invalid or unknown username from an incorrect password for an existing account when the log provides that detail.
+### Authentication Failure Analysis
 
-### Source Context
+The original log message was:
 
-Review the source address, source port, host, and authentication method when available. Determine whether the source is local, part of the lab network, or otherwise identifiable. Do not infer an external attacker from a private or loopback address alone.
+`Dec 26 04:43:57 parrot kscreenlocker_greet[13836]: pam_unix(kde:auth): authentication failure; logname=pwimawy uid=1000 euid=1000 tty= ruser= rhost= user=pwimawy`
 
-### Pattern Analysis
+The log identifies:
 
-Examine the number and frequency of failures, whether multiple usernames were targeted, and whether a successful authentication followed. A single failed attempt may be ordinary user error; repeated failures or broad username targeting may justify additional review.
+| Field | Observed Value |
+|---|---|
+| Application | kscreenlocker_greet |
+| Authentication Module | pam_unix |
+| Service | kde:auth |
+| Username | pwimawy |
+| UID | 1000 |
+| EUID | 1000 |
+| Result | Authentication failure |
+| Remote Host | Empty |
 
-### SIEM Analysis
+The event indicates that the KDE screen locker recorded an unsuccessful authentication attempt for the local account.
 
-Verify whether Wazuh collected the original Linux log entry and whether a rule generated an alert. Record the actual rule ID, description, level, and event groups from the evidence. Do not assume a rule ID based on a remembered or example configuration.
+### PAM Analysis
+
+PAM is the Linux authentication framework used by applications and services to perform authentication and account checks.
+
+In this event, `pam_unix` handled the authentication request associated with the KDE screen locker.
+
+The failure was recorded in the system journal and subsequently collected by the Wazuh agent.
+
+### Source Address Analysis
+
+The original log contained an empty `rhost` field.
+
+This means that the event did not identify a remote host responsible for the authentication request.
+
+The available evidence supports a local graphical authentication failure rather than a confirmed remote login attempt.
+
+### Wazuh Detection Analysis
+
+Wazuh collected the authentication failure and generated the following detection:
+
+- Rule ID: 5503
+- Description: PAM: User login failed
+- Rule Level: 5
+- Rule Groups: pam, syslog, authentication_failed
+
+The rule classified the event as an authentication failure and included a MITRE ATT&CK mapping for Password Guessing (T1110.001).
+
+This mapping is detection-rule metadata. A single failed authentication event does not independently establish password guessing or brute-force activity.
+
+### Related Authentication and Audit Events
+
+Other authentication-related events were reviewed during the investigation.
+
+A December 25 KDE authentication failure and a corresponding `unix_chkpwd` password-check failure were identified as separate historical observations.
+
+Two additional Rule 2501 events were also examined. Their original messages came from Lynis security audit checks:
+
+- `Logging failed login attempts [ DISABLED ]`
+- A recommendation to install fail2ban.
+
+These were not actual failed authentication attempts. They were excluded from the failed-login event count because their original log content represented security audit findings and hardening recommendations.
+
+This demonstrates the importance of validating the original log message instead of relying exclusively on a Wazuh rule description.
 
 ## 6. Severity Assessment
 
-**Initial Assessment: Pending Event and Pattern Review**
+**Assigned Severity: Informational / Low**
 
-Severity will depend on the authentication service, the number and frequency of failures, source context, targeted accounts, and whether successful access followed. One isolated failure should not automatically be classified as brute force or account compromise.
+The investigation identified a controlled local authentication failure involving the KDE screen locker.
+
+The available evidence establishes:
+
+- An unsuccessful authentication attempt.
+- The local account involved.
+- The authentication application and PAM module.
+- No recorded remote source host.
+- Successful Wazuh collection and detection.
+
+No evidence of unauthorized remote access, account compromise, or brute-force activity was established.
+
+The Wazuh Rule Level 5 represents the configured detection priority, not automatic confirmation of a security incident.
 
 ## 7. Recommended Response
 
-1. Identify the authentication service and targeted account.
-2. Validate whether the source address belongs to an expected lab system or user.
-3. Review the frequency and distribution of failed attempts.
-4. Check for successful logons associated with the same account or source.
-5. Investigate unknown-user attempts and repeated failures for broader patterns.
-6. Escalate only when the evidence indicates suspicious or unauthorized activity.
-7. Preserve the relevant authentication log lines and Wazuh record.
+For Linux authentication failure events, a SOC analyst should:
+
+1. Identify the account involved in the failed authentication.
+2. Determine which application or service generated the event.
+3. Examine the PAM module and original authentication message.
+4. Identify whether the attempt originated locally or remotely.
+5. Review surrounding authentication failures for repeated patterns.
+6. Correlate related PAM, syslog, SSH, and system journal events.
+7. Investigate repeated failures, unexpected accounts, or unfamiliar remote sources.
+8. Escalate when evidence suggests credential guessing, brute-force activity, or unauthorized access.
+
+For this controlled lab investigation, no remediation was required.
 
 ## 8. Investigation Conclusion
 
-This investigation will determine what Linux authentication failures were recorded, which account and service were involved, and whether Wazuh collected or detected the activity.
+The investigation successfully identified and analyzed a Linux authentication failure recorded by the KDE screen locker on the Parrot Security OS endpoint.
 
-The conclusion will distinguish isolated authentication errors from repeated or otherwise suspicious patterns. The final disposition will be based on the actual endpoint and SIEM evidence.
+The original log identified `pwimawy` as the account involved in the unsuccessful authentication attempt.
+
+Wazuh collected the event from journald and evaluated it under Rule ID 5503 with a detection level of 5.
+
+The event contained no recorded remote host address, and the available evidence supports a local graphical authentication failure.
+
+Additional authentication-related and Lynis audit events were reviewed to distinguish genuine authentication failures from unrelated security audit findings.
+
+No malicious activity, remote attack, or account compromise was established.
+
+**Final Disposition: Benign — Controlled Lab Simulation.**
 
 ## 9. Evidence Collected
 
 ### Linux Endpoint Evidence
 
-| Evidence | Description | Status |
-|---|---|---|
-| `evidence/linux-authentication-failure.log` | Sanitized authentication log excerpt | Pending collection |
-| `screenshots/26-linux-authentication-failure-event.jpeg` | Terminal or log viewer showing the relevant authentication records | Planned |
+| Evidence | Description |
+|---|---|
+| `evidence/linux-authentication-failure-wazuh.json` | Sanitized Wazuh JSON record containing the original authentication failure log and detection metadata |
+| `evidence/linux-authentication-failure.log` | Original Parrot journald entry, if separately exported |
+| `screenshots/26-linux-authentication-failure-journal.jpeg` | Optional Parrot terminal capture showing the original journald authentication failure |
 
 ### Wazuh Evidence
 
-| Evidence | Description | Status |
-|---|---|---|
-| `evidence/linux-authentication-failure-wazuh.json` | Sanitized Wazuh event or alert JSON | Pending collection |
-| `screenshots/27-linux-authentication-failure-wazuh-details.jpeg` | Wazuh event and detection details | Planned |
+| Evidence | Description |
+|---|---|
+| `screenshots/25-linux-authentication-failure-wazuh-details.jpeg` | Wazuh event details showing the authentication failure, agent, rule, and original log message |
 
-Review usernames, private endpoint IP addresses, host-specific secrets, and any unrelated personal data before publication. Preserve useful lab identifiers consistently with the portfolio's evidence policy.
+The Wazuh JSON and screenshot preserve the event details required for the investigation.
+
+The private agent IP address has been redacted from public evidence. The local username, hostname, UID, application name, and authentication details are retained for technical context.
 
 ## 10. MITRE ATT&CK Mapping
 
-Potentially relevant techniques depend on the observed authentication behavior. Repeated password guessing against SSH may be relevant to **Brute Force (T1110)**, including **Password Guessing (T1110.001)**, but a failed authentication event alone is not enough to confirm that technique.
+| Technique | ID | Description |
+|---|---|---|
+| Brute Force: Password Guessing | T1110.001 | Referenced by the Wazuh authentication failure rule |
 
-Any Wazuh-provided mapping will be recorded as rule metadata and assessed separately from the investigation conclusion.
+Wazuh Rule 5503 includes the MITRE ATT&CK mapping for T1110.001, associated with the Credential Access tactic.
+
+The mapping is retained as detection-rule metadata.
+
+The observed event represents one controlled unsuccessful authentication attempt. It does not independently establish adversarial password guessing or a brute-force attack.
 
 ## 11. Skills Demonstrated
 
-- Linux authentication log analysis
-- SSH authentication monitoring, if present in collected evidence
-- Linux account and service identification
-- Source address interpretation
-- Failed authentication pattern analysis
-- Wazuh Linux endpoint monitoring
-- Log and JSON evidence handling
-- Event timeline construction
-- Severity assessment and incident documentation
+- Linux authentication monitoring
+- PAM authentication analysis
+- KDE screen locker authentication investigation
+- Journald log analysis
+- Wazuh SIEM event monitoring
+- Failed authentication detection
+- Authentication source analysis
+- Linux user and UID identification
+- Original log message interpretation
+- Detection false-positive assessment
+- JSON evidence handling
+- Security event timeline construction
+- MITRE ATT&CK framework awareness
+- Incident severity assessment
+- SOC investigation documentation
