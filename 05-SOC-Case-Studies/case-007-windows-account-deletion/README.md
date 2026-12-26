@@ -6,138 +6,290 @@
 |---|---|
 | Case ID | 007 |
 | Case Name | Windows Account Deletion |
-| Category | Windows User Account Management |
+| Category | Windows Account Management |
 | Platform | Windows 11 Home |
 | SIEM | Wazuh |
 | Event ID | 4726 |
 | Event Description | A user account was deleted |
-| Audit Subcategory | User Account Management — Success |
-| Status | Documentation Prepared — Evidence Collection Pending |
+| Event Record ID | 32746 |
+| Wazuh Rule ID | 60111 |
+| Wazuh Rule Level | 8 |
+| Investigation Type | Windows Account Lifecycle Analysis |
+| Status | Historical Windows Telemetry and Wazuh Evidence Collected |
+| Disposition | Historical Lab Activity — No Malicious Activity Established |
 
 ## 2. Executive Summary
 
-This case study examines Windows user account deletion activity using Security Event ID 4726 and Wazuh SIEM monitoring.
+This case study examines Windows user account deletion activity using Windows Security Event ID 4726 and Wazuh SIEM monitoring.
 
-The investigation will identify the account that initiated the deletion and the user account that was deleted. Account deletion may be part of routine offboarding or lab cleanup, but unexpected deletion can disrupt operations, remove access, or be associated with attempts to alter or conceal account activity.
+A historical Windows Security event recorded the deletion of a local user account named `SOC-LabUser` from the Windows endpoint.
 
-The event will be examined in Windows Security logs and Wazuh. The investigation will establish whether the event was collected, whether a detection was generated, and whether the deletion was consistent with the expected lab activity. The final disposition will be based on collected evidence rather than assumptions.
+The event identified `Windows-SOC-Endpoint` as the account responsible for performing the deletion.
+
+Wazuh collected the event through its Windows EventChannel integration and evaluated it under Rule ID 60111, titled **User account disabled or deleted**, with a rule level of 8.
+
+The investigation also examined preceding account management and administrative group modification events involving the same account.
+
+The historical November 4 event sequence documented:
+
+- Creation of `SOC-LabUser` under Event ID 4720.
+- Addition to the local Administrators group under Event ID 4732.
+- Removal from the Administrators group under Event ID 4733.
+- Deletion of the account under Event ID 4726.
+
+All four records contain the same affected account SID ending in `1002`, the same initiating account, and the same subject Logon ID `0xf41c7`.
+
+This sequence demonstrates how a SOC analyst can reconstruct an account lifecycle by correlating multiple Windows Security events and examining their corresponding Wazuh detection records.
 
 ## 3. Detection Details
 
 ### Windows Security Event
 
+The following Windows Security event fields were preserved in the Wazuh-collected EventChannel record.
+
 | Field | Value |
 |---|---|
 | Event ID | 4726 |
+| Event Record ID | 32746 |
 | Event Description | A user account was deleted |
 | Log Name | Security |
-| Audit Subcategory | User Account Management — Success |
-| Computer | To be verified |
-| Deleting Account | To be collected from Subject fields |
-| Deleted Account | To be collected from Target fields |
-| Target Domain | To be collected |
-| Event Record ID | To be collected |
-| Timestamp | To be collected |
+| Provider | Microsoft-Windows-Security-Auditing |
+| Computer | Windows-SOC-EP |
+| Subject Account | Windows-SOC-Endpoint |
+| Deleted Account | SOC-LabUser |
+| Account Domain | Windows-SOC-EP |
+| Subject Logon ID | 0xf41c7 |
+| Event Time (UTC) | November 4, 2026, 15:23:26.538 |
+| Event Time (PHT) | November 4, 2026, 11:23:26 PM |
 
 ### Wazuh Detection
 
 | Field | Value |
 |---|---|
-| Agent Name / ID | To be verified |
-| Manager | To be verified |
+| Agent Name | Windows-SOC-Endpoint |
+| Agent ID | 002 |
+| Manager | wazuhserver |
 | Event ID | 4726 |
-| Wazuh Rule ID | To be verified |
-| Rule Description / Level | To be verified |
-| Event and Alert Timestamps | To be collected |
-| Alert Index / ID | To be collected |
+| Event Record ID | 32746 |
+| Wazuh Rule ID | 60111 |
+| Rule Description | User account disabled or deleted |
+| Rule Level | 8 |
+| Rule Groups | windows, windows_security, adduser, account_changed |
+| Event Timestamp (PHT) | November 4, 2026, 11:23:26 PM |
+| Wazuh Alert Timestamp (PHT) | November 4, 2026, 11:23:28 PM |
+| Index | wazuh-alerts-4.x-2026.11.04 |
+| Wazuh Alert ID | T4sop6EBniZ1RC4Sfg_o |
 
 ## 4. Event Timeline
 
-| Date and Time | Source | Observation |
+| Date and Time (PHT) | Source | Observation |
 |---|---|---|
-| To be collected | Windows Endpoint | Controlled user account deletion or historical deletion event identified |
-| To be collected | Windows Security | Event ID 4726 recorded |
-| To be collected | Wazuh SIEM | Event collection and detection status verified |
+| Nov 4, 2026, 11:23:19 PM | Windows Security telemetry | Event ID 4720 — SOC-LabUser account created |
+| Nov 4, 2026, 11:23:21 PM | Wazuh | Account creation evaluated under Rule ID 60109 |
+| Nov 4, 2026, 11:23:20 PM | Windows Security telemetry | Event ID 4732 — Account added to Administrators |
+| Nov 4, 2026, 11:23:22 PM | Wazuh | Group modification evaluated under Rule ID 60154 |
+| Nov 4, 2026, 11:23:23 PM | Windows Security telemetry | Event ID 4733 — Account removed from Administrators |
+| Nov 4, 2026, 11:23:25 PM | Wazuh | Group removal evaluated under Rule ID 60154 |
+| Nov 4, 2026, 11:23:26 PM | Windows Security telemetry | Event ID 4726 — SOC-LabUser account deleted |
+| Nov 4, 2026, 11:23:28 PM | Wazuh | Account deletion evaluated under Rule ID 60111 |
 
-The Windows event time and Wazuh alert time will be recorded separately and compared where a corresponding SIEM record exists.
+The historical records show a complete account lifecycle within approximately 6.6 seconds, from account creation to deletion.
+
+The administrative group membership was added and subsequently removed before the account was deleted.
+
+Wazuh evaluated each event shortly after its original Windows event timestamp.
 
 ## 5. Investigation and Analysis
 
-### Deletion Attribution
+The investigation focused on identifying the deleted account, determining which account initiated the deletion, and reconstructing the sequence of account management activities that preceded it.
 
-Review the Subject fields to identify the account that requested the deletion. Review the Target fields to identify the account that was deleted. Distinguish the initiating administrator from the deleted user.
+### Account Deletion Analysis
 
-### Account and Endpoint Context
+The Event ID 4726 record contained:
 
-Confirm the computer and account domain recorded in the event. Determine whether the deleted account was a standard user, service account, or another account type based on available evidence. Do not infer account purpose from the name alone.
+| Field | Value |
+|---|---|
+| Initiating Account | Windows-SOC-Endpoint |
+| Deleted Account | SOC-LabUser |
+| Account Domain | Windows-SOC-EP |
+| Subject Logon ID | 0xf41c7 |
+| Computer | Windows-SOC-EP |
+| Event Record ID | 32746 |
 
-### Security Significance
+The event's `TargetUserName` field identified the deleted account as `SOC-LabUser`.
 
-Account deletion is a normal administrative action during offboarding or lab cleanup. It may be suspicious when it is unexpected, performed by an unauthorized account, or associated with other signs of account compromise or defense evasion. Review related events such as account creation, group membership changes, logons, and account changes when available.
+The `TargetSid` matched the account SID ending in `1002` from the preceding November 4 account creation and administrative group modification events.
 
-### SIEM Analysis
+This establishes a consistent identity across the historical account lifecycle.
 
-Verify whether Wazuh collected Event ID 4726. Record the actual rule ID and level only if present. If the event was indexed without generating an alert, document it as collected telemetry rather than as a detection.
+### Account Lifecycle Correlation
+
+The investigation identified four related historical Windows Security events:
+
+| Event ID | Record ID | Activity |
+|---|---:|---|
+| 4720 | 32734 | Account creation |
+| 4732 | 32740 | Added to Administrators |
+| 4733 | 32744 | Removed from Administrators |
+| 4726 | 32746 | Account deletion |
+
+All four records involved:
+
+- The same affected account SID ending in `1002`.
+- The same initiating account: `Windows-SOC-Endpoint`.
+- The same subject Logon ID: `0xf41c7`.
+- The same computer: `Windows-SOC-EP`.
+
+This correlation demonstrates that the events belong to the same historical account lifecycle rather than unrelated events involving similarly named accounts.
+
+### Administrative Privilege Analysis
+
+Before deletion, the historical account was added to the built-in Administrators group.
+
+The subsequent Event ID 4733 documented its removal from that group.
+
+This indicates that the account's administrative group membership was removed before the account itself was deleted.
+
+The sequence is security-relevant because it demonstrates two distinct operations:
+
+1. Modification of privileged group membership.
+2. Removal of the user account from the endpoint.
+
+Both operations should be monitored independently by a SOC analyst.
+
+### Wazuh Detection Analysis
+
+Wazuh evaluated the deletion event under:
+
+- Rule ID: 60111
+- Description: User account disabled or deleted
+- Rule Level: 8
+- Detection Groups: windows, windows_security, adduser, account_changed
+
+The detection rule also contained the following MITRE ATT&CK mappings:
+
+- T1098 — Account Manipulation.
+- T1531 — Account Access Removal.
+
+The rule level represents the configured detection priority and should not automatically be interpreted as the severity of a confirmed incident.
+
+The MITRE mappings are retained as detection-rule metadata and do not independently establish adversarial activity.
+
+### Account Deletion Security Implications
+
+Unauthorized account deletion can affect system availability, access management, and administrative operations.
+
+Potential concerns include:
+
+- Removal of legitimate user access.
+- Disruption of authorized administrative operations.
+- Destruction of an account used for persistence.
+- Removal of accounts associated with services or scheduled tasks.
+- Attempts to disrupt incident investigation.
+
+The significance of an account deletion depends on authorization, account purpose, surrounding activity, and the operational impact.
 
 ## 6. Severity Assessment
 
-**Initial Assessment: Pending Evidence and Authorization Review**
+**Assigned Severity: Informational / Low — Account Lifecycle Modification**
 
-The event alone does not establish malicious intent. Severity depends on which account was deleted, who initiated the action, whether the deletion was authorized, and its effect on users or services. Unexpected deletion of a privileged or operational account may require escalation.
+The deletion event is security-relevant because it permanently removes a local user account.
+
+However, the historical sequence demonstrates an account creation, temporary administrative group membership, privilege removal, and subsequent deletion.
+
+The available evidence establishes the account lifecycle but does not establish malicious intent or unauthorized deletion.
+
+The Wazuh Rule Level 8 is detection metadata and does not automatically determine the incident severity.
+
+No evidence of malicious activity or unauthorized account removal was established.
 
 ## 7. Recommended Response
 
-1. Identify the deleting account and deleted account from the event.
-2. Verify whether the deletion was authorized and expected.
-3. Determine the deleted account's purpose and privilege level.
-4. Review preceding account creation, authentication, and group membership events.
-5. Check for related deletions or other suspicious administrative activity.
-6. Follow approved recovery procedures if an account was deleted without authorization.
-7. Preserve the original event and related Wazuh evidence.
+For unexpected Windows account deletion events, a SOC analyst should:
+
+1. Identify the account responsible for initiating the deletion.
+2. Identify the deleted account and its intended purpose.
+3. Verify whether the deletion was authorized.
+4. Review preceding account creation and modification events.
+5. Examine administrative group membership changes associated with the account.
+6. Check for unusual authentication or privilege activity before deletion.
+7. Assess the operational impact of the account removal.
+8. Escalate suspicious or unauthorized deletion activity for further investigation.
+9. Document the event and preserve the relevant Windows Security and SIEM records.
+
+For this historical investigation, the preceding Event ID 4720, 4732, and 4733 records provide additional context for understanding the account deletion.
 
 ## 8. Investigation Conclusion
 
-This case study will assess a Windows user account deletion using Event ID 4726. The investigation will document the initiating account, deleted account, endpoint, and the SIEM's collection and detection results.
+The investigation identified a historical Windows account deletion through Event ID 4726.
 
-The final conclusion will distinguish authorized account lifecycle management from unexplained or unauthorized deletion. No compromise or malicious intent will be claimed without supporting evidence.
+The event recorded the deletion of `SOC-LabUser` by `Windows-SOC-Endpoint` on the Windows endpoint.
+
+Wazuh successfully collected and evaluated the event under Rule ID 60111 with a detection level of 8.
+
+The investigation correlated the deletion event with three preceding Windows Security events involving the same account SID, initiating account, and Logon ID.
+
+The reconstructed sequence demonstrated account creation, addition to the Administrators group, removal from the Administrators group, and eventual account deletion.
+
+This case demonstrates the importance of monitoring account deletion events and correlating them with preceding account management and privilege modification activity.
+
+No malicious activity or unauthorized account deletion was established.
+
+**Final Disposition: Historical Lab Activity — No Malicious Activity Established.**
 
 ## 9. Evidence Collected
 
-### Windows Security Evidence
+### Windows Security Telemetry
 
-| Evidence | Description | Status |
-|---|---|---|
-| `evidence/windows-account-deletion.xml` | Sanitized Event ID 4726 XML | Pending collection |
-| `screenshots/10-windows-system-information.jpeg` | Windows endpoint system information (shared evidence) | Existing |
-| `screenshots/16-windows-account-management-audit-policy.jpeg` | User Account Management success-audit setting (shared with Case 004) | Planned / shared |
-| `screenshots/24-windows-account-deletion-event.jpeg` | Event Viewer details for Event ID 4726 | Planned |
+| Evidence | Description |
+|---|---|
+| Windows Security fields in Wazuh JSON | Event ID 4726, Event Record ID 32746, including the original EventChannel data and embedded event message |
+| `evidence/windows-account-deletion.xml` | Original November 4 Windows XML to be retrieved during the next Windows evidence session |
+| `screenshots/23-windows-account-deletion-event.jpeg` | Original November 4 Windows Event Viewer screenshot to be captured during the next Windows evidence session |
 
 ### Wazuh Evidence
 
-| Evidence | Description | Status |
-|---|---|---|
-| `evidence/windows-account-deletion-wazuh.json` | Sanitized Wazuh event or alert JSON | Pending collection |
-| `screenshots/25-windows-account-deletion-wazuh-details.jpeg` | Wazuh event and detection details | Planned |
+| Evidence | Description |
+|---|---|
+| `evidence/windows-account-deletion-wazuh.json` | Sanitized historical Wazuh JSON record, Event Record ID 32746 |
+| `screenshots/24-windows-account-deletion-wazuh-details.jpeg` | Historical Wazuh account deletion event details |
 
-Private endpoint IP addresses and unique account SIDs will be reviewed and sanitized before publication. Reuse the Case 004 audit-policy screenshot if it accurately shows the required User Account Management success setting.
+**Evidence Note:** The Wazuh JSON contains the Windows EventChannel fields, original Windows event timestamp, Event Record ID, and embedded event message. The standalone November 4 Windows XML and Event Viewer screenshot will be retrieved later for additional corroboration.
+
+Private agent IP addresses and unique account SIDs have been redacted from public Wazuh evidence.
 
 ## 10. MITRE ATT&CK Mapping
 
-Event ID 4726 does not, by itself, prove adversary activity or map automatically to a specific ATT&CK technique. Account deletion may be relevant to defense evasion or impact in some situations, but a mapping will only be added if the surrounding evidence supports it.
+| Technique | ID | Description |
+|---|---|---|
+| Account Manipulation | T1098 | Mapping supplied by the historical Wazuh detection rule |
+| Account Access Removal | T1531 | Mapping supplied by the historical Wazuh detection rule |
 
-Any MITRE metadata supplied by Wazuh will be documented separately and checked against the event context.
+Wazuh Rule 60111 includes the MITRE ATT&CK mappings for T1098 and T1531.
+
+These mappings are retained as detection-rule metadata:
+
+- T1098 is associated with the Persistence tactic.
+- T1531 is associated with the Impact tactic.
+
+The presence of these mappings does not independently establish adversarial account manipulation or account access removal.
+
+The investigated sequence is documented as historical lab activity.
 
 ## 11. Skills Demonstrated
 
 - Windows Security Event Log analysis
-- User Account Management auditing
-- Event ID 4726 investigation
-- Account deletion attribution
+- Windows account deletion investigation
+- Event ID 4726 analysis
 - Account lifecycle monitoring
-- Administrative activity review
-- Wazuh SIEM monitoring
-- Windows event and JSON evidence handling
-- Event timeline construction
-- Severity assessment and incident documentation
-
-**Reference:** [Microsoft Learn — Event 4726](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4726).
+- Account creation and deletion correlation
+- Administrative group membership analysis
+- Event Record ID comparison
+- Logon ID correlation
+- Wazuh SIEM event monitoring
+- Wazuh rule and detection metadata analysis
+- Historical event timeline reconstruction
+- JSON and XML evidence handling
+- MITRE ATT&CK framework awareness
+- Incident severity assessment
+- SOC investigation documentation
