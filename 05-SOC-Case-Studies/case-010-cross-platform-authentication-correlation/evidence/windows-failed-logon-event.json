@@ -1,0 +1,88 @@
+{
+  "_index": "wazuh-alerts-4.x-2026.11.04",
+  "_id": "R4i0pqEBlEJf69kmJuZh",
+  "_score": null,
+  "_source": {
+    "input": {
+      "type": "log"
+    },
+    "agent": {
+      "ip": "[REDACTED]",
+      "name": "Windows-SOC-Endpoint",
+      "id": "002"
+    },
+    "manager": {
+      "name": "wazuhserver"
+    },
+    "data": {
+      "win": {
+        "eventdata": {
+          "subjectLogonId": "0x3e7",
+          "subjectDomainName": "WORKGROUP",
+          "ipAddress": "127.0.0.1",
+          "authenticationPackageName": "Negotiate",
+          "workstationName": "WINDOWS-SOC-EP",
+          "subStatus": "0xc000006a",
+          "logonProcessName": "User32",
+          "targetUserName": "Windows-SOC-Endpoint",
+          "keyLength": "0",
+          "subjectUserSid": "S-1-5-18",
+          "processId": "0x5e4",
+          "processName": "C:\\\\Windows\\\\System32\\\\svchost.exe",
+          "ipPort": "0",
+          "failureReason": "%%2313",
+          "targetDomainName": "WINDOWS-SOC-EP",
+          "targetUserSid": "S-1-0-0",
+          "logonType": "2",
+          "subjectUserName": "WINDOWS-SOC-EP$",
+          "status": "0xc000006d"
+        },
+        "system": {
+          "eventID": "4625",
+          "keywords": "0x8010000000000000",
+          "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+          "level": "0",
+          "channel": "Security",
+          "opcode": "0",
+          "message": "\"An account failed to log on.\r\n\r\nSubject:\r\n\tSecurity ID:\t\tS-1-5-18\r\n\tAccount Name:\t\tWINDOWS-SOC-EP$\r\n\tAccount Domain:\t\tWORKGROUP\r\n\tLogon ID:\t\t0x3E7\r\n\r\nLogon Type:\t\t\t2\r\n\r\nAccount For Which Logon Failed:\r\n\tSecurity ID:\t\tS-1-0-0\r\n\tAccount Name:\t\tWindows-SOC-Endpoint\r\n\tAccount Domain:\t\tWINDOWS-SOC-EP\r\n\r\nFailure Information:\r\n\tFailure Reason:\t\tUnknown user name or bad password.\r\n\tStatus:\t\t\t0xC000006D\r\n\tSub Status:\t\t0xC000006A\r\n\r\nProcess Information:\r\n\tCaller Process ID:\t0x5e4\r\n\tCaller Process Name:\tC:\\Windows\\System32\\svchost.exe\r\n\r\nNetwork Information:\r\n\tWorkstation Name:\tWINDOWS-SOC-EP\r\n\tSource Network Address:\t127.0.0.1\r\n\tSource Port:\t\t0\r\n\r\nDetailed Authentication Information:\r\n\tLogon Process:\t\tUser32 \r\n\tAuthentication Package:\tNegotiate\r\n\tTransited Services:\t-\r\n\tPackage Name (NTLM only):\t-\r\n\tKey Length:\t\t0\r\n\r\nThis event is generated when a logon request fails. It is generated on the computer where access was attempted.\"",
+          "version": "0",
+          "systemTime": "2026-11-04T13:15:50.5133247Z",
+          "eventRecordID": "32453",
+          "threadID": "4272",
+          "computer": "Windows-SOC-EP",
+          "task": "12544",
+          "processID": "832",
+          "severityValue": "AUDIT_FAILURE",
+          "providerName": "Microsoft-Windows-Security-Auditing"
+        }
+      }
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "pci_dss": ["10.2.4", "10.2.5"],
+      "hipaa": ["164.312.b"],
+      "tsc": ["CC6.1", "CC6.8", "CC7.2", "CC7.3"],
+      "description": "Logon Failure - Unknown user or bad password",
+      "groups": ["windows", "windows_security", "authentication_failed"],
+      "nist_800_53": ["AU.14", "AC.7"],
+      "gdpr": ["IV_35.7.d", "IV_32.2"],
+      "firedtimes": 1,
+      "mitre": {
+        "technique": ["Account Access Removal"],
+        "id": ["T1531"],
+        "tactic": ["Impact"]
+      },
+      "id": "60122",
+      "gpg13": ["7.1"]
+    },
+    "location": "EventChannel",
+    "decoder": {"name": "windows_eventchannel"},
+    "id": "1793798178.108118",
+    "timestamp": "2026-11-04T13:16:18.617+0000"
+  },
+  "fields": {
+    "timestamp": ["2026-11-04T13:16:18.617Z"]
+  },
+  "sort": [1793798178617]
+}
