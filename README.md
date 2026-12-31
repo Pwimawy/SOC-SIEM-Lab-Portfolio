@@ -178,9 +178,13 @@ SOC-SIEM-Lab-Portfolio/
 │   └── analyst-notes.md
 │
 └── screenshots/
+    ├── README.md
+    └── numbered JPEG evidence files (01–29)
 ```
 
-Individual case-study directories contain their own investigation documentation and supporting evidence. Visual screenshots are maintained in the central `screenshots/` directory.
+Individual case-study directories contain their own investigation documentation and supporting technical evidence, such as JSON and XML records.
+
+Visual evidence is maintained centrally in the `screenshots/` directory. Its README provides an overview of the screenshot collection and its organization. Individual investigation reports reference the relevant screenshots.
 
 ## Project Scope
 
