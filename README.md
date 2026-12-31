@@ -15,7 +15,7 @@ This portfolio demonstrates practical experience with:
 - Security event collection and analysis.
 - Authentication and account-management investigations.
 - Alert triage and severity assessment.
-- Cross-platform event correlation.
+- Cross-platform event analysis.
 - Evidence preservation and incident documentation.
 - Security monitoring and incident response workflows.
 
@@ -69,26 +69,28 @@ The lab focuses on practical security monitoring and investigation activities, i
 - Monitoring account creation and account-management changes.
 - Reviewing administrative group membership changes.
 - Analyzing successful and failed authentication patterns.
-- Correlating security events across multiple endpoints.
+- Comparing security events across multiple endpoints.
 - Evaluating alert severity and distinguishing suspicious activity from expected administrative behavior.
 - Documenting investigation findings and supporting evidence.
 
 ## SOC Case Studies
 
-This portfolio contains **10 individual SOC investigation case studies** covering Linux security events, Windows Security events, authentication analysis, account management, and cross-platform correlation.
+This portfolio contains **10 individual SOC investigation case studies** covering Linux security events, Windows Security events, authentication analysis, account management, and cross-platform investigation.
 
 | Case | Investigation | Platform |
 |---|---|---|
-| 001 | Linux Failed Sudo Attempts | Linux / Wazuh |
+| 001 | Linux Failed Sudo Attempts | Linux |
 | 002 | Windows Failed Logon — Event ID 4625 | Windows |
-| 003 | Windows Successful Logon Analysis — Event ID 4624 | Windows |
-| 004 | Windows Account Creation — Event ID 4720 | Windows |
-| 005 | Windows Administrative Group Modification — Event ID 4732 | Windows |
-| 006 | Windows Administrative Group Removal — Event ID 4733 | Windows |
-| 007 | Windows Account Deletion — Event ID 4726 | Windows |
-| 008 | Linux Authentication Failure Analysis | Linux |
+| 003 | Windows Account Management Events | Windows |
+| 004 | Windows User Account Creation | Windows |
+| 005 | Windows Local Administrators Group — User Addition | Windows |
+| 006 | Windows Local Administrators Group — User Removal | Windows |
+| 007 | Windows User Account Deletion | Windows |
+| 008 | Linux Authentication Failure and Host Security Audit | Linux |
 | 009 | Windows Authentication Pattern Investigation | Windows |
 | 010 | Cross-Platform Suspicious Authentication Correlation | Linux / Windows |
+
+**Total documented investigations: 10**
 
 Each investigation uses a consistent SOC workflow:
 
@@ -113,12 +115,12 @@ The case studies emphasize evidence-based analysis. A security alert or event do
 
 **Operating Systems**
 - Linux security monitoring and administration.
-- Windows Security event analysis.
+- Windows Security Event Log analysis.
 - Authentication and account-management auditing.
 
 **SOC Investigation**
 - Alert triage and validation.
-- Event correlation and timeline analysis.
+- Event analysis and timeline reconstruction.
 - Severity and impact assessment.
 - Incident response recommendations.
 - Evidence-based reporting.
@@ -160,7 +162,7 @@ SOC-SIEM-Lab-Portfolio/
 │   ├── case-study-template.md
 │   ├── case-001-linux-failed-sudo/
 │   ├── case-002-windows-failed-logon/
-│   ├── case-003-windows-successful-logon/
+│   ├── case-003-windows-account-management/
 │   ├── case-004-windows-account-creation/
 │   ├── case-005-windows-admin-group-addition/
 │   ├── case-006-windows-admin-group-removal/
