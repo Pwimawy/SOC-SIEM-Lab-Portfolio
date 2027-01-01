@@ -135,30 +135,30 @@ Windows generated Event ID 4625 for a deliberate wrong-password attempt, and Waz
 
 **Final Disposition:** Benign — Controlled Test. In production, a single event like this would be low severity and need surrounding context.
 
+## Related Detection and Risk
+
+| Item | Link |
+|---|---|
+| Sigma rule (not yet tested) | [win_security_failed_logon_wrong_password.yml](https://github.com/Pwimawy/sigma-rules-home-lab/blob/main/rules/windows/win_security_failed_logon_wrong_password.yml) |
+| Risk register entry R-001 | [risk-register.md](../../06-Security-Documentation/risk-assessment/risk-register.md) |
+
 ## 9. Evidence Collected
 
 ### Windows Endpoint Evidence
 
 | Evidence | File |
 |---|---|
-| Windows System Information | `10-windows-system-information.jpeg` |
-| Windows Audit Policy | `11-windows-audit-policy.jpeg` |
-| Windows Event ID 4625 Details | `12-windows-failed-logon-event.jpeg` |
-| Original Windows Event XML (Sanitized) | `evidence/windows-failed-logon.xml` |
+| Windows System Information | [screenshots/10-windows-system-information.jpeg](../../screenshots/10-windows-system-information.jpeg) |
+| Windows Audit Policy | [screenshots/11-windows-audit-policy.jpeg](../../screenshots/11-windows-audit-policy.jpeg) |
+| Windows Event ID 4625 Details | [screenshots/12-windows-failed-logon-event.jpeg](../../screenshots/12-windows-failed-logon-event.jpeg) |
+| Original Windows Event XML (Sanitized) | [evidence/windows-failed-logon.xml](evidence/windows-failed-logon.xml) |
 
 ### Wazuh SIEM Evidence
 
 | Evidence | File |
 |---|---|
-| Wazuh Event Details | `13-windows-failed-logon-wazuh-details.jpeg` |
-| Wazuh Alert JSON (Sanitized) | `evidence/windows-failed-logon-wazuh.json` |
-
-### Screenshot References
-
-- [Windows System Information](../../screenshots/10-windows-system-information.jpeg)
-- [Windows Audit Policy](../../screenshots/11-windows-audit-policy.jpeg)
-- [Windows Failed Logon Event](../../screenshots/12-windows-failed-logon-event.jpeg)
-- [Wazuh Failed Logon Alert Details](../../screenshots/13-windows-failed-logon-wazuh-details.jpeg)
+| Wazuh Event Details | [screenshots/13-windows-failed-logon-wazuh-details.jpeg](../../screenshots/13-windows-failed-logon-wazuh-details.jpeg) |
+| Wazuh Alert JSON (Sanitized) | [evidence/windows-failed-logon-wazuh.json](evidence/windows-failed-logon-wazuh.json) |
 
 ## 10. MITRE ATT&CK Mapping
 
